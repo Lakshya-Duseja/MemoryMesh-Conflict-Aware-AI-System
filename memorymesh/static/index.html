@@ -1,0 +1,2466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MemoryMesh — Multi-User Project AI Memory</title>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('mm_theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --mm-primary: 2 132 199;
+      --mm-primary-container: 3 105 161;
+      --mm-primary-fixed: 224 242 254;
+      --mm-on-primary: 255 255 255;
+      --mm-on-primary-container: 7 89 133;
+      --mm-secondary: 79 70 229;
+      --mm-on-secondary: 255 255 255;
+      --mm-tertiary: 180 83 9;
+      --mm-error: 185 28 28;
+      --mm-error-container: 254 226 226;
+      --mm-on-error-container: 127 29 29;
+      --mm-background: 244 246 251;
+      --mm-surface: 255 255 255;
+      --mm-surface-bright: 226 232 240;
+      --mm-surface-container-lowest: 248 250 252;
+      --mm-surface-container-low: 241 245 249;
+      --mm-surface-container: 255 255 255;
+      --mm-surface-container-high: 238 242 247;
+      --mm-surface-container-highest: 226 232 240;
+      --mm-on-surface: 15 23 42;
+      --mm-on-surface-variant: 51 65 85;
+      --mm-outline: 71 85 105;
+      --mm-outline-variant: 203 213 225;
+      --mm-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+      --mm-glow: 0 0 12px rgba(2, 132, 199, 0.2);
+      --mm-dot-grid: rgba(100, 116, 139, 0.24);
+      color-scheme: light;
+    }
+
+    html.dark {
+      --mm-primary: 76 215 246;
+      --mm-primary-container: 6 182 212;
+      --mm-primary-fixed: 0 78 92;
+      --mm-on-primary: 0 42 52;
+      --mm-on-primary-container: 224 242 254;
+      --mm-secondary: 165 180 252;
+      --mm-on-secondary: 15 23 42;
+      --mm-tertiary: 251 191 36;
+      --mm-error: 248 113 113;
+      --mm-error-container: 127 29 29;
+      --mm-on-error-container: 254 226 226;
+      --mm-background: 15 19 28;
+      --mm-surface: 15 19 28;
+      --mm-surface-bright: 51 65 85;
+      --mm-surface-container-lowest: 10 14 22;
+      --mm-surface-container-low: 24 28 36;
+      --mm-surface-container: 28 32 40;
+      --mm-surface-container-high: 38 42 51;
+      --mm-surface-container-highest: 51 58 70;
+      --mm-on-surface: 241 245 249;
+      --mm-on-surface-variant: 203 213 225;
+      --mm-outline: 148 163 184;
+      --mm-outline-variant: 61 73 76;
+      --mm-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+      --mm-glow: 0 0 12px rgba(76, 215, 246, 0.35);
+      --mm-dot-grid: rgba(134, 147, 151, 0.22);
+      color-scheme: dark;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-size: 14px;
+      background: rgb(var(--mm-background));
+      color: rgb(var(--mm-on-surface));
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+    .font-mono-val { font-family: "JetBrains Mono", ui-monospace, monospace; }
+    .theme-shell-shadow { box-shadow: var(--mm-shadow); }
+    .theme-logo-glow { box-shadow: var(--mm-glow); }
+    .dot-grid-canvas {
+      background-image: radial-gradient(var(--mm-dot-grid) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgb(var(--mm-surface-container-highest)); border-radius: 999px; }
+    ::-webkit-scrollbar-track { background: rgb(var(--mm-surface-container-lowest)); }
+  </style>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "rgb(var(--mm-primary) / <alpha-value>)",
+            "primary-container": "rgb(var(--mm-primary-container) / <alpha-value>)",
+            "primary-fixed": "rgb(var(--mm-primary-fixed) / <alpha-value>)",
+            "on-primary": "rgb(var(--mm-on-primary) / <alpha-value>)",
+            "on-primary-container": "rgb(var(--mm-on-primary-container) / <alpha-value>)",
+            "secondary": "rgb(var(--mm-secondary) / <alpha-value>)",
+            "on-secondary": "rgb(var(--mm-on-secondary) / <alpha-value>)",
+            "tertiary": "rgb(var(--mm-tertiary) / <alpha-value>)",
+            "error": "rgb(var(--mm-error) / <alpha-value>)",
+            "error-container": "rgb(var(--mm-error-container) / <alpha-value>)",
+            "on-error-container": "rgb(var(--mm-on-error-container) / <alpha-value>)",
+            "background": "rgb(var(--mm-background) / <alpha-value>)",
+            "surface": "rgb(var(--mm-surface) / <alpha-value>)",
+            "surface-bright": "rgb(var(--mm-surface-bright) / <alpha-value>)",
+            "surface-container-lowest": "rgb(var(--mm-surface-container-lowest) / <alpha-value>)",
+            "surface-container-low": "rgb(var(--mm-surface-container-low) / <alpha-value>)",
+            "surface-container": "rgb(var(--mm-surface-container) / <alpha-value>)",
+            "surface-container-high": "rgb(var(--mm-surface-container-high) / <alpha-value>)",
+            "surface-container-highest": "rgb(var(--mm-surface-container-highest) / <alpha-value>)",
+            "on-surface": "rgb(var(--mm-on-surface) / <alpha-value>)",
+            "on-surface-variant": "rgb(var(--mm-on-surface-variant) / <alpha-value>)",
+            "outline": "rgb(var(--mm-outline) / <alpha-value>)",
+            "outline-variant": "rgb(var(--mm-outline-variant) / <alpha-value>)",
+          },
+          fontFamily: {
+            sans: ["Inter", "system-ui", "sans-serif"],
+            mono: ["JetBrains Mono", "ui-monospace", "monospace"],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-background text-on-surface antialiased min-h-screen text-[14px]">
+
+  <!-- ================================================================== -->
+  <!-- 1. AUTH SCREEN (UNAUTHENTICATED USERS SEE ONLY LOGIN / SIGNUP)     -->
+  <!-- ================================================================== -->
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-6">
+    <div class="w-full max-w-md bg-surface-container rounded-2xl border border-outline-variant/60 shadow-xl p-6 space-y-5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-primary/15 flex items-center justify-center text-primary">
+            <span class="material-symbols-outlined text-[24px]">hub</span>
+          </div>
+          <div>
+            <h1 class="text-lg font-bold text-on-surface tracking-tight">MemoryMesh</h1>
+            <p class="text-sm text-on-surface-variant">Conflict-Aware Team Memory</p>
+          </div>
+        </div>
+        <button type="button" onclick="toggleTheme()"
+          class="p-2 rounded-lg bg-surface-container-low hover:bg-surface-container-high border border-outline-variant/50 text-on-surface" title="Toggle theme">
+          <span class="material-symbols-outlined text-[18px] auth-theme-icon">dark_mode</span>
+        </button>
+      </div>
+
+      <!-- Pending Project Invite Banner -->
+      <div id="auth-invite-banner" class="hidden p-3.5 rounded-xl bg-primary/10 border border-primary/40 text-sm space-y-1"></div>
+
+      <!-- Auth Tabs: Login vs Sign Up -->
+      <div class="grid grid-cols-2 bg-surface-container-lowest p-1 rounded-xl border border-outline-variant/50">
+        <button type="button" id="auth-tab-login" onclick="setAuthMode('login')"
+          class="py-2 rounded-lg text-sm font-semibold bg-primary text-on-primary transition-colors">Log In</button>
+        <button type="button" id="auth-tab-signup" onclick="setAuthMode('signup')"
+          class="py-2 rounded-lg text-sm font-semibold text-on-surface-variant hover:text-on-surface transition-colors">Sign Up</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-sm font-semibold text-on-surface mb-1">Email</label>
+          <input id="login-email" type="email" required placeholder="alice@company.com"
+            class="w-full px-3.5 py-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant/60 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-on-surface mb-1">Password</label>
+          <input id="login-password" type="password" required placeholder="••••••••"
+            class="w-full px-3.5 py-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant/60 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary" />
+        </div>
+        <div id="login-error" class="hidden p-3 rounded-lg bg-error-container text-on-error-container text-sm font-medium"></div>
+        <button type="submit"
+          class="w-full py-2.5 px-4 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container transition-colors">
+          Log In
+        </button>
+      </form>
+
+      <!-- Signup Form -->
+      <form id="signup-form" onsubmit="handleSignup(event)" class="hidden space-y-4">
+        <div>
+          <label class="block text-sm font-semibold text-on-surface mb-1">Full Name</label>
+          <input id="signup-name" type="text" required placeholder="Alice Chen"
+            class="w-full px-3.5 py-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant/60 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-on-surface mb-1">Email</label>
+          <input id="signup-email" type="email" required placeholder="alice@company.com"
+            class="w-full px-3.5 py-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant/60 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-on-surface mb-1">Password</label>
+          <input id="signup-password" type="password" required minlength="4" placeholder="At least 4 characters"
+            class="w-full px-3.5 py-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant/60 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary" />
+        </div>
+        <div id="signup-error" class="hidden p-3 rounded-lg bg-error-container text-on-error-container text-sm font-medium"></div>
+        <button type="submit"
+          class="w-full py-2.5 px-4 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container transition-colors">
+          Create Account
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================================================================== -->
+  <!-- 2. AUTHENTICATED APPLICATION SHELL                                 -->
+  <!-- ================================================================== -->
+  <div id="app-shell" class="hidden min-h-screen flex">
+
+    <!-- Left Navigation Sidebar (Shown when inside an active project) -->
+    <aside id="project-sidebar" class="hidden fixed left-0 top-0 h-full w-64 bg-surface-container-lowest z-40 flex flex-col justify-between theme-shell-shadow border-r border-outline-variant/50">
+      <div class="flex flex-col overflow-y-auto">
+        <div class="h-16 px-4 flex items-center gap-3 bg-surface-container-low border-b border-outline-variant/50 shrink-0">
+          <div class="w-9 h-9 rounded-lg bg-primary/15 flex items-center justify-center text-primary shrink-0">
+            <span class="material-symbols-outlined text-[22px]">hub</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="text-sm font-bold text-primary tracking-tight truncate">MemoryMesh</span>
+            <span class="text-xs text-on-surface-variant truncate">Project Workspace</span>
+          </div>
+        </div>
+
+        <!-- Active Project Context Pill + Back to Projects Dashboard -->
+        <div class="p-3 border-b border-outline-variant/40 bg-surface-container-low/50 space-y-2">
+          <button type="button" onclick="exitProjectToDashboard()"
+            class="w-full flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline text-left">
+            <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+            <span>All Projects</span>
+          </button>
+          <div class="flex items-center justify-between gap-2">
+            <span id="sidebar-project-name" class="text-sm font-bold text-on-surface truncate">-</span>
+            <span id="sidebar-project-role" class="px-2 py-0.5 rounded font-mono-val text-[11px] font-bold uppercase bg-primary/15 text-primary shrink-0">-</span>
+          </div>
+        </div>
+
+        <div class="px-4 pt-3 pb-1.5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-outline">Project Tabs</span>
+        </div>
+
+        <nav class="flex flex-col gap-1 px-2.5 pb-4" id="sidebar-nav">
+          <button type="button" onclick="switchTab('ingest')" data-tab="ingest" id="nav-tab-ingest"
+            class="nav-btn flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors text-sm bg-surface-container-high text-primary font-semibold text-left">
+            <span class="material-symbols-outlined text-[20px]">add_circle</span>
+            <span>Ingest Memory</span>
+          </button>
+          <button type="button" onclick="switchTab('chat')" data-tab="chat" id="nav-tab-chat"
+            class="nav-btn flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface text-left">
+            <span class="material-symbols-outlined text-[20px]">chat</span>
+            <span>Chat</span>
+          </button>
+          <button type="button" onclick="switchTab('graph')" data-tab="graph" id="nav-tab-graph"
+            class="nav-btn flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface text-left">
+            <span class="material-symbols-outlined text-[20px]">account_tree</span>
+            <span>Graph</span>
+          </button>
+          <button type="button" onclick="switchTab('timeline')" data-tab="timeline" id="nav-tab-timeline"
+            class="nav-btn flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface text-left">
+            <span class="material-symbols-outlined text-[20px]">timeline</span>
+            <span>Timeline</span>
+          </button>
+          <button type="button" onclick="switchTab('review')" data-tab="review" id="nav-tab-review"
+            class="nav-btn flex items-center justify-between px-3 py-2 rounded-lg transition-colors text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface text-left">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px]">gavel</span>
+              <span>Review Queue</span>
+            </span>
+            <span id="nav-review-badge" class="hidden px-1.5 py-0.5 rounded-full bg-tertiary/20 text-tertiary font-mono-val text-[11px] font-bold">0</span>
+          </button>
+          <button type="button" onclick="switchTab('audit')" data-tab="audit" id="nav-tab-audit"
+            class="nav-btn flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface text-left">
+            <span class="material-symbols-outlined text-[20px]">receipt_long</span>
+            <span>Audit Log</span>
+          </button>
+          <button type="button" onclick="switchTab('members')" data-tab="members" id="nav-tab-members"
+            class="nav-btn flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface text-left">
+            <span class="material-symbols-outlined text-[20px]">group</span>
+            <span>Members</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Tech Registry Indicator -->
+      <div class="p-3 bg-surface-container-low border-t border-outline-variant/50">
+        <div class="p-2.5 rounded-lg bg-surface-container border border-outline-variant/40 text-xs space-y-1">
+          <div class="font-semibold text-on-surface flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px] text-primary">verified</span>
+            <span>Tech Registry</span>
+          </div>
+          <div id="side-reg-source" class="text-on-surface-variant">Loading...</div>
+          <div id="side-reg-synced" class="font-mono-val text-[11px] text-outline truncate">-</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Right Column -->
+    <main id="main-column" class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Header -->
+      <header class="h-16 sticky top-0 z-30 bg-surface-container-low/95 backdrop-blur px-6 flex items-center justify-between gap-4 border-b border-outline-variant/50">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="header-brand-mini" class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary text-[22px]">hub</span>
+            <span class="text-base font-bold text-primary">MemoryMesh</span>
+            <span class="text-outline-variant">/</span>
+          </div>
+          <h1 id="header-page-title" class="text-base font-bold text-on-surface truncate">Projects</h1>
+          <span id="hdr-server-today" class="px-2.5 py-0.5 rounded-md bg-surface-container border border-outline-variant/50 text-xs font-medium text-on-surface-variant shrink-0">Today: -</span>
+        </div>
+
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div id="hdr-user-pill" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant/50 text-sm text-on-surface">
+            <span class="material-symbols-outlined text-[18px] text-primary">person</span>
+            <span id="hdr-user-name" class="font-medium">-</span>
+          </div>
+
+          <button type="button" onclick="toggleTheme()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant/50 text-on-surface hover:bg-surface-container-high text-sm font-medium transition-colors">
+            <span class="material-symbols-outlined text-[18px]" id="theme-toggle-icon">dark_mode</span>
+            <span id="theme-toggle-label">Dark</span>
+          </button>
+
+          <button type="button" onclick="logout()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant/50 text-on-surface hover:bg-error-container hover:text-on-error-container text-sm font-medium transition-colors">
+            <span class="material-symbols-outlined text-[18px]">logout</span>
+            <span>Logout</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Clock Skew Warning Banner (ONLY visible when |browser - server| > 5 minutes) -->
+      <div id="clock-skew-banner" class="hidden mx-6 mt-4 p-3 rounded-lg bg-error-container border border-error/40 text-on-error-container text-sm font-medium flex items-center gap-2">
+        <span class="material-symbols-outlined text-[20px]">schedule</span>
+        <span id="clock-skew-text"></span>
+      </div>
+
+      <!-- ============================================================== -->
+      <!-- 2A. PROJECTS DASHBOARD (POST-LOGIN HOME)                       -->
+      <!-- ============================================================== -->
+      <section id="dashboard-screen" class="p-6 max-w-6xl w-full mx-auto space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-bold text-on-surface">Your Projects</h2>
+            <p class="text-sm text-on-surface-variant mt-0.5">Each project maintains an isolated memory graph, audit log, review queue, and DevOps assistant chat.</p>
+          </div>
+          <button type="button" onclick="openNewProjectModal()"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container transition-colors shadow-sm">
+            <span class="material-symbols-outlined text-[20px]">create_new_folder</span>
+            <span>New Project</span>
+          </button>
+        </div>
+
+        <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- 2B. ACTIVE PROJECT WORKSPACE TABS                              -->
+      <!-- ============================================================== -->
+      <div id="project-tabs-container" class="hidden flex-1">
+
+        <!-- TAB 1: INGEST MEMORY -->
+        <section id="tab-ingest" class="project-tab p-6 space-y-5">
+          <div id="viewer-ingest-banner" class="hidden p-4 rounded-xl bg-surface-container border border-outline-variant/60 text-sm text-on-surface-variant flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-primary text-[22px]">visibility</span>
+            <span><strong>Viewer Access:</strong> You have read-only access in this project. You can query in <strong>Chat</strong> or explore the <strong>Graph</strong> and <strong>Timeline</strong>, but Viewers cannot ingest memories.</span>
+          </div>
+
+          <div id="ingest-workspace-grid" class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+            <div class="xl:col-span-5 bg-surface-container rounded-xl p-5 border border-outline-variant/50 shadow-sm space-y-4">
+              <div>
+                <h2 class="text-base font-bold text-on-surface">Ingest Memory</h2>
+                <p class="text-sm text-on-surface-variant mt-0.5">
+                  Attributed to <strong id="ingest-actor-label" class="text-on-surface">-</strong> · Factual truth is evaluated from evidence reliability, timestamp &amp; context (not org rank).
+                </p>
+              </div>
+
+              <div>
+                <label class="text-sm font-semibold text-on-surface block mb-1">Statement</label>
+                <textarea id="pg-content" rows="3" placeholder="e.g. Server A migrated to Python 3.12."
+                  class="w-full bg-surface-container-lowest text-on-surface rounded-lg p-3 text-sm border border-outline-variant/50 focus:outline-none focus:ring-2 focus:ring-primary"></textarea>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="text-sm font-semibold text-on-surface block mb-1">Event Date (optional)</label>
+                  <input id="pg-date" type="date" class="w-full bg-surface-container-lowest text-on-surface rounded-lg px-3 py-2 font-mono-val text-sm border border-outline-variant/50" />
+                </div>
+                <div>
+                  <label class="text-sm font-semibold text-on-surface block mb-1">Tense</label>
+                  <select id="pg-tense" class="w-full bg-surface-container-lowest text-on-surface rounded-lg px-3 py-2 text-sm border border-outline-variant/50">
+                    <option value="present" selected>Present / Fact</option>
+                    <option value="past">Past</option>
+                    <option value="planned">Planned (Future allowed)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="text-sm font-semibold text-on-surface block mb-1">Evidence Source</label>
+                  <select id="pg-source-type" class="w-full bg-surface-container-lowest text-on-surface rounded-lg px-3 py-2 text-sm border border-outline-variant/50">
+                    <option value="user_statement" selected>Personal Statement (72% baseline)</option>
+                    <option value="official_ops_log">Official Deployment / Ops Log (95%)</option>
+                    <option value="ci_cd_pipeline">CI/CD Pipeline Output (92%)</option>
+                    <option value="automated_sensor">Automated Monitoring (85%)</option>
+                    <option value="documentation">Official Documentation (85%)</option>
+                    <option value="unverified_chat">Unverified Chat / Rumor (40%)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-sm font-semibold text-on-surface block mb-1">Environment</label>
+                  <select id="pg-env" class="w-full bg-surface-container-lowest text-on-surface rounded-lg px-3 py-2 text-sm border border-outline-variant/50">
+                    <option value="">Auto / Global</option>
+                    <option value="production">Production</option>
+                    <option value="staging">Staging</option>
+                    <option value="testing">Testing</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="text-sm font-semibold text-on-surface block mb-1">Evidence Reference (optional)</label>
+                <input id="pg-evidence" type="text" placeholder="Deployment log ID, build URL, ticket, or PR" class="w-full bg-surface-container-lowest text-on-surface rounded-lg px-3 py-2 text-sm border border-outline-variant/50" />
+              </div>
+
+              <button type="button" id="ingest-submit-btn" onclick="submitIngestForm()"
+                class="w-full py-2.5 px-4 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container transition-colors flex items-center justify-center gap-2 shadow-sm">
+                <span class="material-symbols-outlined text-[20px]">check_circle</span>
+                <span>Evaluate &amp; Submit Memory</span>
+              </button>
+            </div>
+
+            <div class="xl:col-span-7 bg-surface-container rounded-xl p-5 border border-outline-variant/50 shadow-sm space-y-3">
+              <h2 class="text-base font-bold text-on-surface">Gatekeeper Decision</h2>
+              <div id="arbiter-verdict-box" class="space-y-3">
+                <p class="text-sm text-on-surface-variant">Submit a memory claim to inspect Date, Tech Registry, Trust, and Conflict gatekeeper checks.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: CHAT (DEVOPS ASSISTANT) -->
+        <section id="tab-chat" class="project-tab hidden p-6">
+          <div class="max-w-4xl mx-auto bg-surface-container rounded-xl border border-outline-variant/50 shadow-sm flex flex-col h-[calc(100vh-8rem)]">
+            <div class="px-5 py-3.5 bg-surface-container-low border-b border-outline-variant/50 flex flex-wrap items-center justify-between gap-2 rounded-t-xl">
+              <div>
+                <h2 class="text-base font-bold text-on-surface">Project Assistant</h2>
+                <p class="text-xs text-on-surface-variant">Ask about your team, stack, or history in plain English — or share an update to remember.</p>
+              </div>
+              <span id="chat-role-hint" class="px-2.5 py-1 rounded-md bg-surface-container border border-outline-variant/50 text-xs font-medium text-on-surface-variant">Read/Write</span>
+            </div>
+
+            <div id="chat-messages-list" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
+
+            <form onsubmit="sendChatMessage(event)" class="p-4 bg-surface-container-low border-t border-outline-variant/50 rounded-b-xl space-y-2">
+              <div id="chat-error-box" class="hidden p-2.5 rounded-lg bg-error-container text-on-error-container text-sm font-medium"></div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="chat-source-type" title="Evidence source when recording a fact"
+                  class="px-2.5 py-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant/60 text-xs font-medium text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary">
+                  <option value="">Source: Auto-detect</option>
+                  <option value="user_statement">Personal Statement (72%)</option>
+                  <option value="official_ops_log">Official Deployment Log (95%)</option>
+                  <option value="ci_cd_pipeline">CI/CD Pipeline (92%)</option>
+                  <option value="automated_sensor">Automated Monitoring (85%)</option>
+                  <option value="documentation">Official Docs (85%)</option>
+                  <option value="unverified_chat">Unverified Chat (40%)</option>
+                </select>
+                <input id="chat-input" type="text" placeholder="Ask a question (e.g. What Python does Server A use?) or state a fact (e.g. Server A uses Python 3.12.)"
+                  class="flex-1 min-w-[220px] px-3.5 py-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant/60 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary" />
+                <button type="submit" id="chat-send-btn"
+                  class="px-4 py-2.5 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container transition-colors inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-[18px]">send</span>
+                  <span>Send</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- TAB 3: GRAPH (RESTORED STRUCTURED CARD GRAPH + INSPECTOR + TABLE) -->
+        <section id="tab-graph" class="project-tab hidden p-6 space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="graph-kpi-cards"></div>
+
+          <div class="flex flex-col xl:flex-row gap-4 items-stretch">
+            <div class="flex-1 flex flex-col bg-surface-container rounded-xl overflow-hidden shadow-sm border border-outline-variant/50">
+              <div class="px-4 py-3 bg-surface-container-low flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/50">
+                <div class="flex items-center gap-3 flex-wrap">
+                  <span class="text-sm font-bold text-on-surface">Relationships &amp; History</span>
+                  <span class="text-sm text-on-surface-variant hidden sm:inline">— Click any card to inspect</span>
+                  <select id="graph-entity-select" onchange="setGraphEntity(this.value)"
+                    class="px-3 py-1 rounded-lg bg-surface-container-lowest text-on-surface text-sm border border-outline-variant/50">
+                    <option value="">All Entities</option>
+                  </select>
+                </div>
+                <div class="flex items-center bg-surface-container-lowest rounded-lg p-1 gap-1 border border-outline-variant/40" id="graph-filter-bar">
+                  <button type="button" onclick="setGraphFilter('all')" data-gf="all" class="gf-btn px-2.5 py-1 rounded text-sm bg-primary text-on-primary font-semibold">All</button>
+                  <button type="button" onclick="setGraphFilter('current')" data-gf="current" class="gf-btn px-2.5 py-1 rounded text-sm text-on-surface-variant hover:text-on-surface">Current</button>
+                  <button type="button" onclick="setGraphFilter('scheduled')" data-gf="scheduled" class="gf-btn px-2.5 py-1 rounded text-sm text-on-surface-variant hover:text-on-surface">Planned</button>
+                  <button type="button" onclick="setGraphFilter('historical')" data-gf="historical" class="gf-btn px-2.5 py-1 rounded text-sm text-on-surface-variant hover:text-on-surface">Historical</button>
+                  <button type="button" onclick="setGraphFilter('attention')" data-gf="attention" class="gf-btn px-2.5 py-1 rounded text-sm text-on-surface-variant hover:text-on-surface">Disputed</button>
+                  <button type="button" onclick="setGraphFilter('rejected')" data-gf="rejected" class="gf-btn px-2.5 py-1 rounded text-sm text-on-surface-variant hover:text-on-surface">Rejected</button>
+                </div>
+              </div>
+
+              <div class="relative w-full min-h-[460px] bg-surface-container-lowest overflow-auto p-4 dot-grid-canvas">
+                <div id="visual-graph-container"></div>
+
+                <div class="mt-4 inline-flex flex-wrap items-center gap-4 px-3 py-2 rounded-lg bg-surface-container/95 text-sm border border-outline-variant/40">
+                  <span class="flex items-center gap-1.5 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-primary"></span>Current</span>
+                  <span class="flex items-center gap-1.5 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>Planned (Future)</span>
+                  <span class="flex items-center gap-1.5 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-outline"></span>Historical</span>
+                  <span class="flex items-center gap-1.5 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-tertiary"></span>Disputed / Needs Review</span>
+                  <span class="flex items-center gap-1.5 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-error"></span>Rejected</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="w-full xl:w-[420px] flex flex-col bg-surface-container rounded-xl shadow-sm overflow-hidden shrink-0 border border-outline-variant/50">
+              <div class="px-4 py-3 bg-surface-container-low flex items-center justify-between border-b border-outline-variant/50">
+                <span class="text-sm font-bold text-on-surface">Memory Details</span>
+                <span id="inspector-badge" class="px-2.5 py-0.5 rounded bg-primary/15 text-primary text-sm font-bold">Select Node</span>
+              </div>
+              <div id="graph-inspector-body" class="p-4 flex flex-col gap-3 overflow-y-auto max-h-[545px]"></div>
+            </div>
+          </div>
+
+          <div class="bg-surface-container rounded-xl overflow-hidden shadow-sm border border-outline-variant/50">
+            <div class="px-4 py-3 bg-surface-container-low flex items-center justify-between border-b border-outline-variant/50">
+              <h2 class="text-base font-bold text-on-surface">Stored Memories</h2>
+              <span class="text-sm text-on-surface-variant font-medium" id="stream-count-label">-</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm text-on-surface">
+                <thead class="bg-surface-container-lowest text-on-surface-variant font-semibold border-b border-outline-variant/40">
+                  <tr>
+                    <th class="py-3 px-4">Valid Period</th>
+                    <th class="py-3 px-4">Statement &amp; Status Reason</th>
+                    <th class="py-3 px-4">Author</th>
+                    <th class="py-3 px-4">Context</th>
+                    <th class="py-3 px-4">Confidence</th>
+                    <th class="py-3 px-4">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="stream-table-body" class="divide-y divide-outline-variant/30"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: TIMELINE -->
+        <section id="tab-timeline" class="project-tab hidden p-6 space-y-5">
+          <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 bg-surface-container p-4 rounded-xl border border-outline-variant/50 shadow-sm">
+            <div>
+              <h2 class="text-base font-bold text-on-surface">Temporal Timeline</h2>
+              <p class="text-sm text-on-surface-variant mt-0.5">Track how values evolved over time or inspect validity at any specific date.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="tl-entity-select" onchange="refreshTimelineView()"
+                class="px-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface text-sm border border-outline-variant/50">
+                <option value="">All Entities</option>
+              </select>
+              <div class="flex items-center gap-1 bg-surface-container-lowest p-1 rounded-lg border border-outline-variant/40">
+                <button type="button" onclick="setTimelineMode('all')" id="tl-btn-all"
+                  class="px-3 py-1 rounded bg-primary text-on-primary text-sm font-semibold">All History</button>
+                <button type="button" onclick="setTimelineMode('now')" id="tl-btn-now"
+                  class="px-3 py-1 rounded text-on-surface-variant hover:text-on-surface text-sm font-medium">Current Only</button>
+              </div>
+              <div class="flex items-center gap-2 bg-surface-container-lowest px-3 py-1 rounded-lg border border-outline-variant/50">
+                <span class="text-sm text-on-surface-variant">As-Of Date:</span>
+                <input type="date" id="tl-asof-date" onchange="setTimelineDate(this.value)"
+                  class="bg-transparent text-on-surface font-mono-val text-sm focus:outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div class="lg:col-span-8 bg-surface-container rounded-xl p-4 border border-outline-variant/50 shadow-sm space-y-4" id="timeline-tracks-container"></div>
+            <div class="lg:col-span-4 bg-surface-container rounded-xl p-4 border border-outline-variant/50 shadow-sm space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-base font-bold text-on-surface">Active Snapshot</span>
+                <span class="font-mono-val text-sm px-2.5 py-0.5 rounded bg-surface-container-high text-primary font-semibold" id="tl-recon-badge">All History</span>
+              </div>
+              <p class="text-sm text-on-surface-variant">Verified facts matching the current entity and date filter.</p>
+              <div id="tl-snapshot-summary" class="space-y-2"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: REVIEW QUEUE -->
+        <section id="tab-review" class="project-tab hidden p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-on-surface">Review Queue</h2>
+              <p class="text-sm text-on-surface-variant">Resolve disputed claims and inspect dependency warnings. Only <strong>Lead</strong> and <strong>Owner</strong> roles can resolve disputes.</p>
+            </div>
+            <span id="review-role-note" class="px-3 py-1 rounded-lg bg-surface-container border border-outline-variant/50 text-xs font-semibold text-on-surface-variant">-</span>
+          </div>
+          <div id="review-queue-list" class="space-y-4"></div>
+        </section>
+
+        <!-- TAB 6: AUDIT LOG -->
+        <section id="tab-audit" class="project-tab hidden p-6 space-y-4">
+          <div class="bg-surface-container rounded-xl overflow-hidden shadow-sm border border-outline-variant/50">
+            <div class="px-5 py-3.5 bg-surface-container-low flex items-center justify-between border-b border-outline-variant/50">
+              <div>
+                <h2 class="text-base font-bold text-on-surface">Project Audit Log</h2>
+                <p class="text-xs text-on-surface-variant">Immutable record of every ingestion check, gatekeeper rule fired, and dispute resolution.</p>
+              </div>
+              <span id="audit-count-label" class="text-sm text-on-surface-variant font-medium">0 entries</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm text-on-surface">
+                <thead class="bg-surface-container-lowest text-on-surface-variant font-semibold border-b border-outline-variant/40">
+                  <tr>
+                    <th class="py-3 px-4">Time (UTC)</th>
+                    <th class="py-3 px-4">Actor</th>
+                    <th class="py-3 px-4">Input Claim</th>
+                    <th class="py-3 px-4">Rule Fired</th>
+                    <th class="py-3 px-4">Verdict</th>
+                    <th class="py-3 px-4">Reason &amp; Candidates</th>
+                  </tr>
+                </thead>
+                <tbody id="audit-log-body" class="divide-y divide-outline-variant/30"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 7: MEMBERS (COLLABORATORS) -->
+        <section id="tab-members" class="project-tab hidden p-6 space-y-5">
+          <!-- Invite Box (Visible ONLY to L1 Executive) -->
+          <div id="invite-member-card" class="hidden bg-surface-container rounded-xl p-5 border border-outline-variant/50 shadow-sm space-y-4">
+            <div class="space-y-3">
+              <div>
+                <h2 class="text-base font-bold text-on-surface">Invite Collaborator by Email</h2>
+                <p class="text-sm text-on-surface-variant">New collaborators join as <strong>L3 · Employee (Software Developer)</strong> by default. Only <strong>L1 · Executive</strong> leaders can assign organizational levels &amp; titles below.</p>
+              </div>
+              <form onsubmit="inviteMember(event)" class="flex flex-wrap items-end gap-3">
+                <div class="flex-1 min-w-[220px]">
+                  <label class="block text-sm font-semibold text-on-surface mb-1">User Email</label>
+                  <input id="invite-email" type="email" required placeholder="teammate@company.com"
+                    class="w-full px-3.5 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant/60 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary" />
+                </div>
+                <button type="submit"
+                  class="px-4 py-2 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container transition-colors inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-[18px]">person_add</span>
+                  <span>Invite as L3 Employee</span>
+                </button>
+              </form>
+              <div id="invite-feedback" class="hidden p-2.5 rounded-lg text-sm font-medium"></div>
+            </div>
+
+            <div class="pt-4 border-t border-outline-variant/40 space-y-3">
+              <div>
+                <h3 class="text-sm font-bold text-on-surface">Shareable Invite Link</h3>
+                <p class="text-xs text-on-surface-variant">Share a single-use invite link — teammates who sign up or log in via this link join as <strong>L3 · Employee (Software Developer)</strong>.</p>
+              </div>
+              <form onsubmit="createInviteLink(event)" class="flex flex-wrap items-end gap-3">
+                <div class="flex-1 min-w-[220px]">
+                  <label class="block text-xs font-semibold text-on-surface-variant mb-1">Restrict to Email (optional)</label>
+                  <input id="invlink-email" type="email" placeholder="Leave blank for any teammate, or lock to email"
+                    class="w-full px-3 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant/60 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary" />
+                </div>
+                <button type="submit"
+                  class="px-4 py-2 rounded-lg bg-secondary text-on-secondary text-sm font-semibold hover:opacity-90 transition-opacity inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-[18px]">link</span>
+                  <span>Generate L3 Invite Link</span>
+                </button>
+              </form>
+              <div id="generated-invite-box" class="hidden p-3 rounded-lg bg-surface-container-low border border-primary/40 flex flex-wrap items-center justify-between gap-2">
+                <input id="generated-invite-url" type="text" readonly class="flex-1 min-w-[220px] bg-transparent font-mono-val text-xs text-on-surface focus:outline-none" />
+                <button type="button" onclick="copyInviteUrl()" class="px-3 py-1.5 rounded-lg bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container inline-flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[16px]">content_copy</span>
+                  <span id="copy-invite-label">Copy Link</span>
+                </button>
+              </div>
+              <div id="pending-invitations-list" class="space-y-1.5"></div>
+            </div>
+          </div>
+
+          <div class="bg-surface-container rounded-xl p-4 border border-outline-variant/50 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-outline">4-Level Organizational Hierarchy (Assigned by L1 Executive)</div>
+              <span class="text-xs text-primary font-medium">Authority &amp; permissions only — factual truth is determined by evidence, logs &amp; timestamps</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+              <div class="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/40">
+                <span class="px-1.5 py-0.5 rounded font-mono-val font-bold uppercase bg-primary/15 text-primary">L1 · Executive</span>
+                <div class="font-semibold text-on-surface mt-1">CTO, CEO, COO, Founder</div>
+                <p class="text-on-surface-variant mt-0.5">Project governance · assigns org levels &amp; titles, manages invites, resolves disputes.</p>
+              </div>
+              <div class="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/40">
+                <span class="px-1.5 py-0.5 rounded font-mono-val font-bold uppercase bg-secondary/15 text-secondary">L2 · Manager</span>
+                <div class="font-semibold text-on-surface mt-1">Engineering Manager, Project Manager, Team Lead</div>
+                <p class="text-on-surface-variant mt-0.5">Operational oversight · resolves disputed claims in Review Queue &amp; guides delivery.</p>
+              </div>
+              <div class="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/40">
+                <span class="px-1.5 py-0.5 rounded font-mono-val font-bold uppercase bg-surface-container-high text-on-surface">L3 · Employee</span>
+                <div class="font-semibold text-on-surface mt-1">Software Developers, DevOps Engineers, QA Engineers, Analysts</div>
+                <p class="text-on-surface-variant mt-0.5">Default collaborator level · ingests facts, attaches logs &amp; queries project memory.</p>
+              </div>
+              <div class="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/40">
+                <span class="px-1.5 py-0.5 rounded font-mono-val font-bold uppercase bg-outline/15 text-outline">L4 · Intern</span>
+                <div class="font-semibold text-on-surface mt-1">Developer Interns, QA Interns, Trainees</div>
+                <p class="text-on-surface-variant mt-0.5">Entry contributor level · ingests facts &amp; queries memory; claims are judged equally by evidence.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-surface-container rounded-xl overflow-hidden shadow-sm border border-outline-variant/50">
+            <div class="px-5 py-3.5 bg-surface-container-low flex items-center justify-between border-b border-outline-variant/50">
+              <h2 class="text-base font-bold text-on-surface">Project Team &amp; Evidence Track Record</h2>
+              <span id="members-count-label" class="text-sm text-on-surface-variant font-medium">0 members</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm text-on-surface">
+                <thead class="bg-surface-container-lowest text-on-surface-variant font-semibold border-b border-outline-variant/40">
+                  <tr>
+                    <th class="py-3 px-4">Member</th>
+                    <th class="py-3 px-4">Org Level &amp; Title</th>
+                    <th class="py-3 px-4">Factual Baseline</th>
+                    <th class="py-3 px-4">Track Record</th>
+                    <th class="py-3 px-4 text-right" id="members-actions-th">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="members-table-body" class="divide-y divide-outline-variant/30"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- New Project Modal -->
+  <div id="new-project-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-surface-container border border-outline-variant/60 rounded-xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-on-surface">Create New Project</h2>
+        <button type="button" onclick="closeNewProjectModal()" class="text-outline hover:text-on-surface">
+          <span class="material-symbols-outlined text-[22px]">close</span>
+        </button>
+      </div>
+      <form onsubmit="createProject(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-sm font-semibold text-on-surface mb-1">Project Name</label>
+          <input id="new-proj-name" type="text" required placeholder="e.g. Core Production Infra"
+            class="w-full px-3.5 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant/60 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-on-surface mb-1">Description</label>
+          <textarea id="new-proj-desc" rows="2" placeholder="Optional team scope or service list"
+            class="w-full px-3.5 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant/60 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"></textarea>
+        </div>
+        <div id="new-proj-error" class="hidden p-2.5 rounded-lg bg-error-container text-on-error-container text-sm font-medium"></div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeNewProjectModal()" class="px-4 py-2 rounded-lg bg-surface-container-high text-on-surface text-sm font-medium">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container">Create Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // =====================================================================
+    // GLOBAL STATE
+    // =====================================================================
+    let authToken = null;
+    let currentUser = null;
+    let userProjects = [];
+    let activeProject = null; // ProjectSummary (includes .id, .name, .role)
+    let activeTab = 'ingest';
+
+    let allMemories = [];
+    let allConflicts = [];
+    let allGraph = { nodes: [], edges: [] };
+    let allAuditLogs = [];
+    let allMembers = [];
+    let allInvitations = [];
+    let chatMessages = [];
+    let selectedMemoryId = null;
+    let pendingInviteToken = null;
+
+    let graphFilter = 'all';
+    let graphEntityFilter = '';
+    let timelineMode = 'all';
+    let timelineDate = null;
+    let serverDateStr = '';
+
+    // =====================================================================
+    // HELPERS & THEME
+    // =====================================================================
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+    function fmtDate(iso) {
+      if (!iso) return 'Present';
+      return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+    function fmtPct(v) { return Math.round((v || 0) * 100) + '%'; }
+    function findMem(id) { return allMemories.find(x => x.id === id) || null; }
+    function getSource(m) {
+      const p = (m.provenance && m.provenance[0]) || null;
+      return {
+        id: (p && p.source_id) || 'unknown',
+        author: (p && (p.author || p.source_id)) || 'unknown',
+        userId: (p && p.user_id) || '',
+        role: (p && p.role) || '',
+        type: (p && p.source_type) || 'unknown',
+      };
+    }
+    function getItemReason(m) {
+      return m.rejected_reason || m.status_reason || (m.impact_notes && m.impact_notes[0]) || '';
+    }
+
+    function isDarkTheme() { return document.documentElement.classList.contains('dark'); }
+    function applyTheme(theme) {
+      const dark = theme === 'dark';
+      document.documentElement.classList.toggle('dark', dark);
+      try { localStorage.setItem('mm_theme', dark ? 'dark' : 'light'); } catch (e) {}
+      document.getElementById('theme-toggle-icon').textContent = dark ? 'light_mode' : 'dark_mode';
+      document.getElementById('theme-toggle-label').textContent = dark ? 'Light' : 'Dark';
+      document.querySelectorAll('.auth-theme-icon').forEach(el => el.textContent = dark ? 'light_mode' : 'dark_mode');
+    }
+    function toggleTheme() {
+      applyTheme(isDarkTheme() ? 'light' : 'dark');
+      if (activeProject && activeTab === 'graph') renderVisualGraph();
+    }
+
+    async function apiFetch(url, options = {}) {
+      const headers = { ...(options.headers || {}) };
+      if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
+      if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+      const resp = await fetch(url, { ...options, headers });
+      if (resp.status === 401 && url !== '/api/auth/login' && url !== '/api/auth/signup') {
+        logout();
+        throw new Error('Session expired. Please log in again.');
+      }
+      return resp;
+    }
+
+    const STATUS_BADGE = {
+      current: { label: 'CURRENT', cls: 'bg-primary/15 text-primary', border: 'border-primary/60' },
+      scheduled: { label: 'PLANNED', cls: 'bg-secondary/15 text-secondary', border: 'border-secondary/60' },
+      historical: { label: 'HISTORICAL', cls: 'bg-surface-container-highest text-on-surface-variant', border: 'border-outline-variant/60' },
+      disputed: { label: 'DISPUTED', cls: 'bg-tertiary/15 text-tertiary', border: 'border-tertiary/60' },
+      pending_verification: { label: 'NEEDS REVIEW', cls: 'bg-tertiary/15 text-tertiary', border: 'border-tertiary/60' },
+      rejected: { label: 'REJECTED', cls: 'bg-error/15 text-error', border: 'border-error/60' },
+    };
+
+    const ROLE_BADGE_CLS = {
+      l1_executive: 'bg-primary/15 text-primary',
+      l2_manager: 'bg-secondary/15 text-secondary',
+      l3_employee: 'bg-surface-container-high text-on-surface',
+      l4_intern: 'bg-outline/15 text-outline',
+    };
+
+    const ROLE_SHORT_LABEL = {
+      l1_executive: 'L1 Executive',
+      l2_manager: 'L2 Manager',
+      l3_employee: 'L3 Employee',
+      l4_intern: 'L4 Intern',
+    };
+
+    const HIERARCHY_TITLES = {
+      l1_executive: ['CTO', 'CEO', 'COO', 'Founder'],
+      l2_manager: ['Engineering Manager', 'Project Manager', 'Team Lead'],
+      l3_employee: ['Software Developer', 'DevOps Engineer', 'QA Engineer', 'Analyst'],
+      l4_intern: ['Developer Intern', 'QA Intern', 'Trainee'],
+    };
+
+    function formatRoleLabel(role, title) {
+      const base = ROLE_SHORT_LABEL[role] || role || 'L3 Employee';
+      return title ? `${base} · ${title}` : base;
+    }
+
+    // =====================================================================
+    // CLOCK & TECH REGISTRY STATUS
+    // =====================================================================
+    async function refreshClock() {
+      try {
+        const clk = await fetch('/api/health/clock').then(r => r.json());
+        if (!clk || !clk.server_time) return;
+        serverDateStr = clk.server_date || '';
+        const todayEl = document.getElementById('hdr-server-today');
+        if (todayEl) todayEl.textContent = `Today: ${clk.server_display_date || serverDateStr} (server)`;
+
+        const srvMs = new Date(clk.server_time).getTime();
+        const diffMin = Math.round(Math.abs(srvMs - Date.now()) / 60000);
+        const banner = document.getElementById('clock-skew-banner');
+        if (diffMin > 5) {
+          banner.classList.remove('hidden');
+          document.getElementById('clock-skew-text').textContent =
+            `Clock skew detected: your browser clock differs from server time by ${diffMin} minutes. Server UTC enforces all date checks.`;
+        } else {
+          banner.classList.add('hidden');
+        }
+
+        const srcText = clk.registry_source === 'live' ? 'Source: live (endoflife.date)' : 'Source: offline seed';
+        const syncText = clk.registry_last_live_sync
+          ? `Last live sync: ${clk.registry_last_live_sync.slice(0, 19).replace('T', ' ')}Z`
+          : 'Last live sync: never';
+        const sEl = document.getElementById('side-reg-source');
+        const yEl = document.getElementById('side-reg-synced');
+        if (sEl) sEl.textContent = srcText;
+        if (yEl) yEl.textContent = syncText;
+      } catch (e) {}
+    }
+
+    // =====================================================================
+    // AUTHENTICATION FLOW
+    // =====================================================================
+    function setAuthMode(mode) {
+      const isLogin = mode === 'login';
+      document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+      document.getElementById('signup-form').classList.toggle('hidden', isLogin);
+      document.getElementById('auth-tab-login').className = isLogin
+        ? 'py-2 rounded-lg text-sm font-semibold bg-primary text-on-primary transition-colors'
+        : 'py-2 rounded-lg text-sm font-semibold text-on-surface-variant hover:text-on-surface transition-colors';
+      document.getElementById('auth-tab-signup').className = !isLogin
+        ? 'py-2 rounded-lg text-sm font-semibold bg-primary text-on-primary transition-colors'
+        : 'py-2 rounded-lg text-sm font-semibold text-on-surface-variant hover:text-on-surface transition-colors';
+      document.getElementById('login-error').classList.add('hidden');
+      document.getElementById('signup-error').classList.add('hidden');
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('login-error');
+      errBox.classList.add('hidden');
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      const resp = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        errBox.textContent = data.detail || 'Login failed';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      completeAuth(data);
+    }
+
+    async function handleSignup(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('signup-error');
+      errBox.classList.add('hidden');
+      const name = document.getElementById('signup-name').value.trim();
+      const email = document.getElementById('signup-email').value.trim();
+      const password = document.getElementById('signup-password').value;
+      const resp = await fetch('/api/auth/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        errBox.textContent = data.detail || 'Signup failed';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      completeAuth(data);
+    }
+
+    async function completeAuth(authData) {
+      authToken = authData.token;
+      currentUser = authData.user;
+      try { localStorage.setItem('mm_jwt', authToken); } catch (e) {}
+      await enterAuthenticatedShell();
+    }
+
+    function resetTransientNotices() {
+      const invFb = document.getElementById('invite-feedback');
+      if (invFb) { invFb.classList.add('hidden'); invFb.innerHTML = ''; }
+      const invEmail = document.getElementById('invite-email');
+      if (invEmail) invEmail.value = '';
+      const invLinkEmail = document.getElementById('invlink-email');
+      if (invLinkEmail) invLinkEmail.value = '';
+      const genBox = document.getElementById('generated-invite-box');
+      if (genBox) genBox.classList.add('hidden');
+      const chatErr = document.getElementById('chat-error-box');
+      if (chatErr) { chatErr.classList.add('hidden'); chatErr.textContent = ''; }
+      const verdictBox = document.getElementById('arbiter-verdict-box');
+      if (verdictBox) {
+        verdictBox.innerHTML = `<p class="text-sm text-on-surface-variant">Submit a memory claim to inspect Date, Tech Registry, Trust, and Conflict gatekeeper checks.</p>`;
+      }
+    }
+
+    async function saveUserState(projectId, tabName) {
+      if (!currentUser) return;
+      currentUser.last_project_id = projectId || null;
+      currentUser.last_tab = tabName || null;
+      try {
+        localStorage.setItem(
+          'mm_state_' + currentUser.id,
+          JSON.stringify({ projectId: currentUser.last_project_id, tab: currentUser.last_tab })
+        );
+      } catch (e) {}
+      if (!authToken) return;
+      try {
+        await fetch('/api/auth/state', {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${authToken}`,
+          },
+          body: JSON.stringify({
+            last_project_id: currentUser.last_project_id,
+            last_tab: currentUser.last_tab,
+          }),
+        });
+      } catch (e) {}
+    }
+
+    function readLocalUserState(userId) {
+      try {
+        const raw = localStorage.getItem('mm_state_' + userId);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    async function logout() {
+      try { await fetch('/api/auth/logout', { method: 'POST' }); } catch (e) {}
+      authToken = null;
+      currentUser = null;
+      activeProject = null;
+      try {
+        localStorage.removeItem('mm_jwt');
+      } catch (e) {}
+      resetTransientNotices();
+      document.getElementById('login-email').value = '';
+      document.getElementById('login-password').value = '';
+      document.getElementById('signup-name').value = '';
+      document.getElementById('signup-email').value = '';
+      document.getElementById('signup-password').value = '';
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+    }
+
+    async function enterAuthenticatedShell() {
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('hdr-user-name').textContent = currentUser.name;
+      await refreshClock();
+
+      if (pendingInviteToken) {
+        const accepted = await tryAcceptPendingInvite();
+        if (accepted) {
+          await loadProjectsDashboard();
+          await openProject(accepted.id);
+          return;
+        }
+      }
+
+      const localState = readLocalUserState(currentUser.id);
+      const savedPid = currentUser.last_project_id || localState.projectId || null;
+      const savedTab = currentUser.last_tab || localState.tab || null;
+      await loadProjectsDashboard();
+      if (savedPid && userProjects.some(p => p.id === savedPid)) {
+        await openProject(savedPid, savedTab);
+      } else {
+        showDashboardScreen();
+      }
+    }
+
+    async function loadInvitePreview(token) {
+      const banner = document.getElementById('auth-invite-banner');
+      try {
+        const resp = await fetch('/api/invitations/' + encodeURIComponent(token));
+        const data = await resp.json();
+        if (!resp.ok) {
+          banner.className = 'p-3.5 rounded-xl bg-error-container text-on-error-container text-sm font-medium';
+          banner.textContent = data.detail || 'Invalid invite link.';
+          banner.classList.remove('hidden');
+          pendingInviteToken = null;
+          return;
+        }
+        if (data.accepted || data.expired) {
+          banner.className = 'p-3.5 rounded-xl bg-error-container text-on-error-container text-sm font-medium';
+          banner.textContent = data.accepted ? 'This invite link has already been used.' : 'This invite link has expired.';
+          banner.classList.remove('hidden');
+          pendingInviteToken = null;
+          return;
+        }
+        banner.className = 'p-3.5 rounded-xl bg-primary/10 border border-primary/40 text-sm space-y-1';
+        banner.innerHTML = `
+          <div class="font-bold text-primary">Project Invitation</div>
+          <div class="text-on-surface"><strong>${esc(data.invited_by_name)}</strong> invited you to join <strong>${esc(data.project_name)}</strong> as <span class="font-mono-val uppercase font-bold">${esc(data.role)}</span>.</div>
+          <div class="text-xs text-on-surface-variant">${data.email ? `Sign up or log in with <strong>${esc(data.email)}</strong> to accept.` : 'Sign up or log in to accept automatically.'}</div>
+        `;
+        banner.classList.remove('hidden');
+        setAuthMode('signup');
+        if (data.email) {
+          document.getElementById('signup-email').value = data.email;
+          document.getElementById('login-email').value = data.email;
+        }
+      } catch (e) {}
+    }
+
+    async function tryAcceptPendingInvite() {
+      const tok = pendingInviteToken;
+      if (!tok) return null;
+      try {
+        const resp = await apiFetch('/api/invitations/' + encodeURIComponent(tok) + '/accept', { method: 'POST' });
+        const data = await resp.json();
+        pendingInviteToken = null;
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.delete('invite');
+          window.history.replaceState({}, '', url.toString());
+        } catch (e) {}
+        if (!resp.ok) {
+          alert(data.detail || 'Could not accept project invite.');
+          return null;
+        }
+        return data;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // =====================================================================
+    // PROJECTS DASHBOARD
+    // =====================================================================
+    function showDashboardScreen() {
+      activeProject = null;
+      document.getElementById('project-sidebar').classList.add('hidden');
+      document.getElementById('main-column').classList.remove('pl-64');
+      document.getElementById('header-brand-mini').classList.remove('hidden');
+      document.getElementById('header-page-title').textContent = 'Projects';
+      document.getElementById('project-tabs-container').classList.add('hidden');
+      document.getElementById('dashboard-screen').classList.remove('hidden');
+    }
+
+    function exitProjectToDashboard() {
+      saveUserState(null, null);
+      showDashboardScreen();
+      loadProjectsDashboard();
+    }
+
+    async function loadProjectsDashboard() {
+      const resp = await apiFetch('/api/projects');
+      userProjects = await resp.json();
+      const grid = document.getElementById('projects-grid');
+      if (!userProjects.length) {
+        grid.innerHTML = `
+          <div class="col-span-full p-10 rounded-2xl bg-surface-container border border-dashed border-outline-variant text-center space-y-3">
+            <span class="material-symbols-outlined text-primary text-[40px]">folder_open</span>
+            <h3 class="text-base font-bold text-on-surface">No projects yet</h3>
+            <p class="text-sm text-on-surface-variant max-w-md mx-auto">Create your first project to start tracking facts, resolving conflicts, and collaborating with your team.</p>
+            <button type="button" onclick="openNewProjectModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container">
+              <span class="material-symbols-outlined text-[18px]">add</span>
+              <span>New Project</span>
+            </button>
+          </div>
+        `;
+        return;
+      }
+      grid.innerHTML = userProjects.map(p => {
+        const roleCls = ROLE_BADGE_CLS[p.role] || ROLE_BADGE_CLS.l3_employee;
+        const roleText = formatRoleLabel(p.role, p.title);
+        const ownershipLabel = p.owner_id === currentUser.id ? 'Created by you' : `Shared by ${p.owner_name}`;
+        return `
+          <div class="bg-surface-container rounded-xl p-5 border border-outline-variant/50 shadow-sm hover:border-primary/60 transition-all flex flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-base font-bold text-on-surface">${esc(p.name)}</h3>
+                <span class="px-2 py-0.5 rounded font-mono-val text-[11px] font-bold uppercase ${roleCls}">${esc(roleText)}</span>
+              </div>
+              <p class="text-sm text-on-surface-variant line-clamp-2">${esc(p.description || 'No description provided.')}</p>
+              <div class="text-xs text-outline">${esc(ownershipLabel)}</div>
+            </div>
+            <div class="space-y-3 pt-2 border-t border-outline-variant/30">
+              <div class="flex items-center gap-4 text-xs font-medium text-on-surface-variant">
+                <span><strong>${p.memory_count}</strong> memories</span>
+                <span><strong>${p.member_count}</strong> member${p.member_count === 1 ? '' : 's'}</span>
+                <span class="${p.disputed_count ? 'text-tertiary font-bold' : ''}"><strong>${p.disputed_count}</strong> disputes</span>
+              </div>
+              <button type="button" onclick="openProject('${p.id}')"
+                class="w-full py-2 px-3 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container transition-colors">
+                Open Project
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openNewProjectModal() {
+      document.getElementById('new-proj-name').value = '';
+      document.getElementById('new-proj-desc').value = '';
+      document.getElementById('new-proj-error').classList.add('hidden');
+      const m = document.getElementById('new-project-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeNewProjectModal() {
+      const m = document.getElementById('new-project-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    async function createProject(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('new-proj-error');
+      errBox.classList.add('hidden');
+      const name = document.getElementById('new-proj-name').value.trim();
+      const description = document.getElementById('new-proj-desc').value.trim();
+      const resp = await apiFetch('/api/projects', {
+        method: 'POST',
+        body: JSON.stringify({ name, description }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        errBox.textContent = data.detail || 'Could not create project';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      closeNewProjectModal();
+      await loadProjectsDashboard();
+      await openProject(data.id);
+    }
+
+    // =====================================================================
+    // ACTIVE PROJECT CONTEXT & TABS
+    // =====================================================================
+    async function openProject(projectId, preferredTab = null) {
+      const resp = await apiFetch('/api/projects/' + encodeURIComponent(projectId));
+      if (!resp.ok) {
+        showDashboardScreen();
+        return;
+      }
+      activeProject = await resp.json();
+
+      document.getElementById('dashboard-screen').classList.add('hidden');
+      document.getElementById('project-tabs-container').classList.remove('hidden');
+      document.getElementById('project-sidebar').classList.remove('hidden');
+      document.getElementById('main-column').classList.add('pl-64');
+      document.getElementById('header-brand-mini').classList.add('hidden');
+
+      document.getElementById('sidebar-project-name').textContent = activeProject.name;
+      const roleEl = document.getElementById('sidebar-project-role');
+      roleEl.textContent = formatRoleLabel(activeProject.role, activeProject.title);
+      roleEl.className = `px-2 py-0.5 rounded font-mono-val text-[11px] font-bold uppercase shrink-0 ${ROLE_BADGE_CLS[activeProject.role] || ROLE_BADGE_CLS.l3_employee}`;
+
+      resetTransientNotices();
+      applyRolePermissionsToUI();
+      selectedMemoryId = null;
+      await refreshProjectData();
+
+      const validTabs = ['ingest', 'chat', 'graph', 'timeline', 'review', 'audit', 'members'];
+      const targetTab = (preferredTab && validTabs.includes(preferredTab)) ? preferredTab : 'ingest';
+      switchTab(targetTab);
+    }
+
+    function applyRolePermissionsToUI() {
+      const role = activeProject.role;
+      const roleDisplay = formatRoleLabel(role, activeProject.title);
+      const isExec = role === 'l1_executive';
+      const canResolve = role === 'l1_executive' || role === 'l2_manager';
+
+      document.getElementById('ingest-actor-label').textContent = `${currentUser.name} (${roleDisplay})`;
+      document.getElementById('viewer-ingest-banner').classList.add('hidden');
+      document.getElementById('ingest-workspace-grid').classList.remove('hidden');
+
+      document.getElementById('chat-role-hint').textContent = `${roleDisplay}: Can ask questions & add facts`;
+      document.getElementById('chat-input').placeholder =
+        'Ask a question (e.g. What Python does production use?) or state a fact (e.g. Production uses Python 3.12.)';
+
+      document.getElementById('review-role-note').textContent = canResolve
+        ? `Your level (${roleDisplay}): Can resolve disputes`
+        : `Your level (${roleDisplay}): Read-only (L2 Manager or L1 Executive required)`;
+
+      document.getElementById('invite-member-card').classList.toggle('hidden', !isExec);
+      document.getElementById('members-actions-th').classList.toggle('hidden', !isExec);
+    }
+
+    const TAB_TITLES = {
+      ingest: 'Ingest Memory',
+      chat: 'DevOps Assistant Chat',
+      graph: 'Memory Graph',
+      timeline: 'Temporal Timeline',
+      review: 'Review Queue',
+      audit: 'Audit Log',
+      members: 'Project Members',
+    };
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      if (activeProject) saveUserState(activeProject.id, tabName);
+      document.querySelectorAll('.project-tab').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+      document.getElementById('header-page-title').textContent = `${activeProject.name} — ${TAB_TITLES[tabName] || ''}`;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.className = btn.dataset.tab === tabName
+          ? 'nav-btn flex items-center justify-between px-3 py-2 rounded-lg transition-colors text-sm bg-surface-container-high text-primary font-semibold text-left'
+          : 'nav-btn flex items-center justify-between px-3 py-2 rounded-lg transition-colors text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface text-left';
+      });
+      if (tabName === 'graph') renderVisualGraph();
+    }
+
+    async function refreshProjectData(opts = {}) {
+      if (!activeProject) return;
+      const pid = encodeURIComponent(activeProject.id);
+      const skipChat = Boolean(opts.skipChat);
+      const [sum, mems, confs, graph, audits, members, chat] = await Promise.all([
+        apiFetch(`/api/projects/${pid}/summary`).then(r => r.json()),
+        apiFetch(`/api/projects/${pid}/timeline`).then(r => r.json()),
+        apiFetch(`/api/projects/${pid}/conflicts`).then(r => r.json()),
+        apiFetch(`/api/projects/${pid}/graph?include_entities=true`).then(r => r.json()),
+        apiFetch(`/api/projects/${pid}/audit-log`).then(r => r.json()),
+        apiFetch(`/api/projects/${pid}/members`).then(r => r.json()),
+        skipChat ? Promise.resolve(chatMessages) : apiFetch(`/api/projects/${pid}/chat`).then(r => r.json()),
+      ]);
+      if (!opts.skipClock) await refreshClock();
+
+      allMemories = mems;
+      allConflicts = confs;
+      allGraph = graph;
+      allAuditLogs = audits;
+      allMembers = members;
+      if (!skipChat) chatMessages = chat;
+      if (activeProject.role === 'l1_executive' && !opts.skipInvitations) {
+        try {
+          allInvitations = await apiFetch(`/api/projects/${pid}/invitations`).then(r => r.ok ? r.json() : []);
+        } catch (e) { allInvitations = []; }
+      } else if (activeProject.role !== 'l1_executive') {
+        allInvitations = [];
+      }
+
+      const attentionCount = mems.filter(m => m.status === 'disputed' || m.status === 'pending_verification' || m.needs_review).length;
+      const revBadge = document.getElementById('nav-review-badge');
+      if (attentionCount > 0) {
+        revBadge.textContent = String(attentionCount);
+        revBadge.classList.remove('hidden');
+      } else {
+        revBadge.classList.add('hidden');
+      }
+
+      if (!selectedMemoryId || !mems.some(m => m.id === selectedMemoryId)) {
+        const preferred = [...mems].reverse().find(m => m.status === 'current') || mems[0];
+        selectedMemoryId = preferred ? preferred.id : null;
+      }
+
+      populateEntityFilters(mems);
+      renderGraphKpis(sum, mems, attentionCount);
+      renderVisualGraph();
+      renderStreamTable(mems);
+      await refreshTimelineView();
+      renderReviewQueue();
+      renderAuditLog();
+      renderMembersTable();
+      renderInvitationsList();
+      if (!skipChat) renderChatHistory();
+      if (selectedMemoryId) await selectMemory(selectedMemoryId);
+      else document.getElementById('graph-inspector-body').innerHTML = `<p class="text-sm text-on-surface-variant">No memories stored in this project yet.</p>`;
+    }
+
+    function populateEntityFilters(mems) {
+      const subjects = [...new Set(mems.map(m => m.claim.subject))];
+      for (const elId of ['tl-entity-select', 'graph-entity-select']) {
+        const sel = document.getElementById(elId);
+        const prev = sel.value;
+        sel.innerHTML = `<option value="">All Entities</option>` + subjects.map(s =>
+          `<option value="${esc(s)}" ${prev === s ? 'selected' : ''}>${esc(s)}</option>`
+        ).join('');
+      }
+    }
+
+    // =====================================================================
+    // TAB 1: INGEST MEMORY
+    // =====================================================================
+    async function submitIngestForm() {
+      if (!activeProject) return;
+      const content = document.getElementById('pg-content').value.trim();
+      const box = document.getElementById('arbiter-verdict-box');
+      if (!content) {
+        box.innerHTML = `<p class="text-sm text-error font-semibold">Please enter a statement first.</p>`;
+        return;
+      }
+      const env = document.getElementById('pg-env').value;
+      const dt = document.getElementById('pg-date').value;
+      const tense = document.getElementById('pg-tense').value;
+      const ev = document.getElementById('pg-evidence').value.trim();
+      const sourceType = document.getElementById('pg-source-type') ? document.getElementById('pg-source-type').value : 'user_statement';
+      const effectiveIso = dt && dt !== serverDateStr ? `${dt}T12:00:00Z` : null;
+
+      const resp = await apiFetch(`/api/projects/${encodeURIComponent(activeProject.id)}/memories/ingest`, {
+        method: 'POST',
+        body: JSON.stringify({
+          content,
+          source_type: sourceType || 'user_statement',
+          context: env ? { environment: env } : {},
+          valid_from: effectiveIso,
+          client_timestamp: new Date().toISOString(),
+          tense,
+          is_planned: tense === 'planned',
+          evidence: ev || null,
+        }),
+      });
+      const res = await resp.json();
+      if (!resp.ok || !res.action) {
+        box.innerHTML = `<p class="text-sm text-error font-semibold">${esc(res.detail || 'Ingestion failed')}</p>`;
+        return;
+      }
+      box.innerHTML = buildDecisionCardHtml(res);
+      if (res.memory && res.memory.id) selectedMemoryId = res.memory.id;
+      await refreshProjectData();
+    }
+
+    function buildDecisionCardHtml(res) {
+      const verdict = res.verdict || res.action.toUpperCase();
+      const styleMap = {
+        ACCEPTED: 'bg-primary text-on-primary',
+        REPLACED: 'bg-primary text-on-primary',
+        SCHEDULED: 'bg-secondary text-on-secondary',
+        MODIFIED: 'bg-secondary text-on-secondary',
+        COEXISTS: 'bg-secondary text-on-secondary',
+        DISPUTED: 'bg-tertiary text-white',
+        REJECTED: 'bg-error text-white',
+      };
+      const badgeCls = styleMap[verdict] || styleMap.ACCEPTED;
+      const checks = (res.gatekeeper_checks || []).map(chk => `
+        <div class="flex items-start gap-2.5 p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/40 text-sm">
+          <span class="font-bold text-base leading-none ${chk.passed ? 'text-primary' : 'text-error'}">${chk.passed ? '&#10003;' : '&#10007;'}</span>
+          <div class="min-w-0">
+            <span class="font-bold text-on-surface">${esc(chk.name)}:</span>
+            <span class="text-on-surface-variant ml-1">${esc(chk.detail)}</span>
+          </div>
+        </div>
+      `).join('');
+
+      const depWarn = (res.impacted_dependents && res.impacted_dependents.length)
+        ? `<div class="p-3 rounded-lg bg-tertiary/10 border border-tertiary/40 text-sm text-tertiary font-medium">
+             Dependency Warning: ${res.impacted_dependents.length} dependent memory(s) marked NEEDS_REVIEW (${res.impacted_dependents.map(esc).join(', ')}).
+           </div>`
+        : '';
+
+      return `
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="px-3.5 py-1.5 rounded-lg text-sm font-bold tracking-wide ${badgeCls}">${esc(verdict)}</span>
+          <p class="text-sm font-medium text-on-surface flex-1">${esc(res.rationale)}</p>
+        </div>
+        ${depWarn}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2 pt-1">${checks}</div>
+      `;
+    }
+
+    // =====================================================================
+    // TAB 2: CHAT (DEVOPS ASSISTANT)
+    // =====================================================================
+    function renderChatHistory() {
+      const box = document.getElementById('chat-messages-list');
+      if (!chatMessages.length) {
+        box.innerHTML = `
+          <div class="p-6 rounded-xl bg-surface-container-low border border-outline-variant/40 text-center space-y-2">
+            <span class="material-symbols-outlined text-primary text-[32px]">smart_toy</span>
+            <h3 class="text-sm font-bold text-on-surface">How can I help with your project?</h3>
+            <p class="text-sm text-on-surface-variant max-w-lg mx-auto">Ask things like <em>"What Python version are we using?"</em>, <em>"Who joined the team most recently?"</em>, or tell me an update like <em>"Production migrated to Python 3.12."</em></p>
+          </div>
+        `;
+        return;
+      }
+
+      const CHAT_VERDICT_LABEL = {
+        ACCEPTED: 'Saved',
+        REPLACED: 'Updated',
+        CURRENT: 'Active Fact',
+        SCHEDULED: 'Planned',
+        COEXISTS: 'Saved (Separate Context)',
+        TEAM_INFO: 'Team',
+        CONTRIBUTOR: 'Team Member Activity',
+        PROJECT_STATUS: 'Project Overview',
+        DISPUTED: 'Needs Review',
+        REJECTED: 'Not Saved',
+        NO_MATCH: 'Not Found Yet',
+      };
+
+      box.innerHTML = chatMessages.map(m => {
+        if (m.sender === 'user') {
+          return `
+            <div class="flex justify-end">
+              <div class="max-w-xl rounded-2xl rounded-tr-sm px-4 py-3 bg-primary text-on-primary shadow-sm space-y-1">
+                <div class="flex items-center justify-between gap-4 text-[11px] opacity-85 font-medium">
+                  <span>${esc(m.author_name)}</span>
+                  <span class="font-mono-val">${m.mode === 'query' ? 'Question' : 'Update'}</span>
+                </div>
+                <div class="text-sm font-medium">${esc(m.message)}</div>
+              </div>
+            </div>
+          `;
+        }
+        const p = m.payload || {};
+        const verdict = p.verdict || 'INFO';
+        const verdictLabel = CHAT_VERDICT_LABEL[verdict] || verdict;
+        const vMap = {
+          ACCEPTED: 'bg-primary/15 text-primary',
+          REPLACED: 'bg-primary/15 text-primary',
+          CURRENT: 'bg-primary/15 text-primary',
+          SCHEDULED: 'bg-secondary/15 text-secondary',
+          COEXISTS: 'bg-secondary/15 text-secondary',
+          TEAM_INFO: 'bg-secondary/15 text-secondary',
+          CONTRIBUTOR: 'bg-primary/15 text-primary',
+          PROJECT_STATUS: 'bg-secondary/15 text-secondary',
+          DISPUTED: 'bg-tertiary/15 text-tertiary',
+          REJECTED: 'bg-error/15 text-error',
+          NO_MATCH: 'bg-surface-container-high text-on-surface-variant',
+        };
+        const vCls = vMap[verdict] || 'bg-primary/15 text-primary';
+
+        const provHtml = (p.provenance && p.provenance.length)
+          ? `<div class="pt-2 border-t border-outline-variant/30 space-y-1">
+               <div class="text-[11px] font-semibold text-outline">Source${p.provenance.length > 1 ? 's' : ''}</div>
+               ${p.provenance.map(pr => `
+                 <div class="text-xs text-on-surface-variant flex flex-wrap items-center gap-1.5">
+                   <span class="font-semibold text-on-surface">${esc(pr.author)}</span>
+                   ${pr.role ? `<span class="px-1.5 py-0.5 rounded bg-surface-container-high text-[10px] font-medium">${esc(pr.role)}</span>` : ''}
+                   <span>· ${fmtPct(pr.confidence)} confidence</span>
+                   <span>· ${esc(fmtDate(pr.recorded_at))}</span>
+                 </div>
+               `).join('')}
+             </div>`
+          : '';
+
+        const depHtml = (p.dependency_warnings && p.dependency_warnings.length)
+          ? `<div class="p-2.5 rounded-lg bg-tertiary/10 border border-tertiary/40 space-y-1">
+               <div class="text-xs font-bold text-tertiary flex items-center gap-1">
+                 <span class="material-symbols-outlined text-[15px]">warning</span>
+                 <span>Heads up</span>
+               </div>
+               ${p.dependency_warnings.map(w => `<div class="text-xs text-on-surface">${esc(w)}</div>`).join('')}
+             </div>`
+          : '';
+
+        const prevHtml = (p.previous_facts && p.previous_facts.length)
+          ? `<div class="text-xs text-on-surface-variant"><strong>Previously:</strong> ${p.previous_facts.map(x => `${esc(x.value)} (${esc(x.valid_from)} &rarr; ${esc(x.valid_to || 'Present')})`).join(', ')}</div>`
+          : '';
+
+        const rejHtml = (p.rejected_claims && p.rejected_claims.length)
+          ? `<div class="text-xs text-error space-y-0.5"><strong>Not saved earlier:</strong> ${p.rejected_claims.map(r => `<div>• ${esc(r.content)} — ${esc(r.reason)}</div>`).join('')}</div>`
+          : '';
+
+        return `
+          <div class="flex justify-start">
+            <div class="max-w-2xl w-full rounded-2xl rounded-tl-sm px-4 py-3.5 bg-surface-container-low border border-outline-variant/50 shadow-sm space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-on-surface">MemoryMesh Assistant</span>
+                <span class="px-2 py-0.5 rounded text-[11px] font-semibold ${vCls}">${esc(verdictLabel)}</span>
+              </div>
+              <div class="text-sm leading-relaxed text-on-surface whitespace-pre-line">${esc(p.answer || p.rationale || m.message)}</div>
+              ${p.since_date ? `<div class="text-xs text-on-surface-variant"><strong>In effect since:</strong> ${esc(p.since_date)}</div>` : ''}
+              ${prevHtml}
+              ${rejHtml}
+              ${depHtml}
+              ${provHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendChatMessage(e) {
+      e.preventDefault();
+      if (!activeProject) return;
+      const errBox = document.getElementById('chat-error-box');
+      errBox.classList.add('hidden');
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const btn = document.getElementById('chat-send-btn');
+      const sourceSel = document.getElementById('chat-source-type');
+      const sourceType = sourceSel ? sourceSel.value : '';
+      btn.disabled = true;
+      input.value = '';
+
+      const optimisticId = 'opt_' + Date.now();
+      chatMessages.push({
+        id: optimisticId,
+        sender: 'user',
+        mode: 'message',
+        author_name: currentUser ? currentUser.name : 'You',
+        author_role: formatRoleLabel(activeProject.role, activeProject.title),
+        message: text,
+      });
+      renderChatHistory();
+
+      try {
+        const resp = await apiFetch(`/api/projects/${encodeURIComponent(activeProject.id)}/chat`, {
+          method: 'POST',
+          body: JSON.stringify({
+            message: text,
+            source_type: sourceType || null,
+          }),
+        });
+        const data = await resp.json();
+        chatMessages = chatMessages.filter(m => m.id !== optimisticId);
+        if (!resp.ok) {
+          input.value = text;
+          errBox.textContent = data.detail || 'Chat request failed';
+          errBox.classList.remove('hidden');
+          renderChatHistory();
+          return;
+        }
+        if (data.user_message) chatMessages.push(data.user_message);
+        if (data.assistant_message) chatMessages.push(data.assistant_message);
+        renderChatHistory();
+
+        // Only facts modify graph/timeline/audit; queries don't need full reload.
+        if (data.mode === 'ingest') {
+          refreshProjectData({ skipChat: true, skipClock: true, skipInvitations: true });
+        }
+      } catch (err) {
+        chatMessages = chatMessages.filter(m => m.id !== optimisticId);
+        input.value = text;
+        errBox.textContent = err.message || 'Network error';
+        errBox.classList.remove('hidden');
+        renderChatHistory();
+      } finally {
+        btn.disabled = false;
+        input.focus();
+      }
+    }
+
+    // =====================================================================
+    // TAB 3: GRAPH (RESTORED STRUCTURED CARD GRAPH + INSPECTOR + TABLE)
+    // =====================================================================
+    function renderGraphKpis(sum, mems, attentionCount) {
+      const currentCount = sum.by_status.current || 0;
+      const rejectedCount = sum.by_status.rejected || 0;
+      const cards = [
+        { label: 'Total Memories', value: sum.total_memories, tip: 'All stored memories in this project.', color: 'text-on-surface', icon: 'database' },
+        { label: 'Active Truth', value: currentCount, tip: 'Memories whose status is CURRENT.', color: 'text-primary', icon: 'verified' },
+        { label: 'Needs Review', value: attentionCount, tip: 'Disputed or dependency-impacted items requiring Lead/Owner review.', color: attentionCount ? 'text-tertiary' : 'text-on-surface', icon: 'flag' },
+        { label: 'Rejected Claims', value: rejectedCount, tip: 'Claims blocked by Date, Tech Registry, or Trust gatekeepers.', color: rejectedCount ? 'text-error' : 'text-on-surface', icon: 'block' },
+      ];
+      document.getElementById('graph-kpi-cards').innerHTML = cards.map(c => `
+        <div title="${esc(c.tip)}" class="bg-surface-container rounded-xl p-4 border border-outline-variant/50 shadow-sm flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-medium text-on-surface-variant">${c.label}</div>
+            <div class="text-2xl font-bold mt-1 ${c.color}">${c.value}</div>
+          </div>
+          <span class="material-symbols-outlined text-[28px] ${c.color} opacity-80">${c.icon}</span>
+        </div>
+      `).join('');
+    }
+
+    function setGraphFilter(filterName) {
+      graphFilter = filterName;
+      document.querySelectorAll('.gf-btn').forEach(btn => {
+        btn.className = btn.dataset.gf === filterName
+          ? 'gf-btn px-2.5 py-1 rounded text-sm bg-primary text-on-primary font-semibold'
+          : 'gf-btn px-2.5 py-1 rounded text-sm text-on-surface-variant hover:text-on-surface';
+      });
+      renderVisualGraph();
+      renderStreamTable(allMemories);
+    }
+
+    function setGraphEntity(entityVal) {
+      graphEntityFilter = entityVal || '';
+      renderVisualGraph();
+      renderStreamTable(allMemories);
+    }
+
+    function filterMemories(mems) {
+      let out = mems;
+      if (graphEntityFilter) out = out.filter(m => m.claim.subject === graphEntityFilter);
+      if (graphFilter === 'current') return out.filter(m => m.status === 'current');
+      if (graphFilter === 'scheduled') return out.filter(m => m.status === 'scheduled');
+      if (graphFilter === 'historical') return out.filter(m => m.status === 'historical');
+      if (graphFilter === 'attention') return out.filter(m => m.status === 'disputed' || m.status === 'pending_verification' || m.needs_review);
+      if (graphFilter === 'rejected') return out.filter(m => m.status === 'rejected');
+      return out;
+    }
+
+    function renderVisualGraph() {
+      const container = document.getElementById('visual-graph-container');
+      if (!container) return;
+      const mems = filterMemories(allMemories);
+      if (!mems.length) {
+        container.innerHTML = `<div class="p-10 text-center text-sm text-outline">No memories stored yet for this filter. Use Ingest Memory or Chat to add facts.</div>`;
+        return;
+      }
+
+      const groups = {};
+      for (const m of mems) {
+        if (!groups[m.claim.subject]) groups[m.claim.subject] = [];
+        groups[m.claim.subject].push(m);
+      }
+      const subjects = Object.keys(groups);
+      const colW = 276, cardW = 228, cardH = 88, padX = 20, rowStep = 118;
+      const maxRows = Math.max(1, ...Object.values(groups).map(g => g.length));
+      const W = Math.max(760, padX * 2 + subjects.length * colW);
+      const H = Math.max(380, 114 + maxRows * rowStep);
+
+      const pos = {};
+      const entPos = {};
+      subjects.forEach((subj, colIdx) => {
+        const cx = padX + colIdx * colW + colW / 2;
+        entPos[subj] = { x: cx, y: 34 };
+        const items = [...groups[subj]].reverse();
+        items.forEach((m, rowIdx) => {
+          pos[m.id] = { x: cx, y: 116 + rowIdx * rowStep };
+        });
+      });
+
+      const dark = isDarkTheme();
+      const edgeColors = dark
+        ? {
+            supersedes: { c: '#ffb95f', label: 'SUPERSEDES' },
+            modifies: { c: '#4cd7f6', label: 'MODIFIES' },
+            coexists_with: { c: '#c0c1ff', label: 'COEXISTS' },
+            contradicts: { c: '#ffb95f', label: 'CONTRADICTS' },
+            rejected_by: { c: '#ffb4ab', label: 'REJECTED' },
+            depends_on: { c: '#4cd7f6', label: 'DEPENDS ON' },
+            impacts: { c: '#ffb4ab', label: 'IMPACTS' },
+          }
+        : {
+            supersedes: { c: '#d97706', label: 'SUPERSEDES' },
+            modifies: { c: '#0284c7', label: 'MODIFIES' },
+            coexists_with: { c: '#4f46e5', label: 'COEXISTS' },
+            contradicts: { c: '#d97706', label: 'CONTRADICTS' },
+            rejected_by: { c: '#dc2626', label: 'REJECTED' },
+            depends_on: { c: '#0284c7', label: 'DEPENDS ON' },
+            impacts: { c: '#dc2626', label: 'IMPACTS' },
+          };
+      const arrowFill = dark ? '#869397' : '#64748b';
+      const stemStroke = dark ? '#3d494c' : '#94a3b8';
+      const pillBg = dark ? '#181c24' : '#ffffff';
+
+      let svgEdges = `
+        <svg width="${W}" height="${H}" class="block">
+          <defs>
+            <marker id="st-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="${arrowFill}" />
+            </marker>
+          </defs>
+      `;
+
+      for (const subj of subjects) {
+        const ep = entPos[subj];
+        for (const m of groups[subj]) {
+          const mp = pos[m.id];
+          svgEdges += `<line x1="${ep.x}" y1="${ep.y + 15}" x2="${mp.x}" y2="${mp.y - cardH / 2}" stroke="${stemStroke}" stroke-width="1.2" stroke-dasharray="3,3" />`;
+        }
+      }
+
+      const drawnEdges = [];
+      (allGraph.edges || []).forEach((e, idx) => {
+        if (e.relation === 'contradicts' && e.metadata && e.metadata.resolved) return;
+        if (
+          e.relation === 'coexists_with' &&
+          (String(e.reason || '').includes('Disputed') || String(e.reason || '').includes('Pending verification'))
+        ) {
+          return;
+        }
+        const meta = edgeColors[e.relation];
+        if (!meta) return;
+        const a = pos[e.source], b = pos[e.target];
+        if (!a || !b) return;
+        const sameCol = Math.abs(a.x - b.x) < 5;
+        let d, lx, ly;
+        if (sameCol) {
+          const x1 = a.x + cardW / 2, y1 = a.y, x2 = b.x + cardW / 2, y2 = b.y;
+          const arcX = x1 + 26;
+          d = `M ${x1} ${y1} C ${arcX} ${y1}, ${arcX} ${y2}, ${x2} ${y2}`;
+          lx = arcX - 2; ly = (y1 + y2) / 2;
+        } else {
+          const dir = b.x > a.x ? 1 : -1;
+          const x1 = a.x + dir * (cardW / 2), y1 = a.y, x2 = b.x - dir * (cardW / 2), y2 = b.y;
+          const midX = (x1 + x2) / 2;
+          d = `M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`;
+          lx = midX;
+          ly = (y1 + y2) / 2 + ((idx % 3) - 1) * 14;
+        }
+        drawnEdges.push({ d, lx, ly, meta });
+      });
+
+      for (const ed of drawnEdges) {
+        svgEdges += `<path d="${ed.d}" fill="none" stroke="${ed.meta.c}" stroke-width="1.8" marker-end="url(#st-arrow)" opacity="0.85" />`;
+      }
+      for (const ed of drawnEdges) {
+        svgEdges += `<rect x="${ed.lx - 34}" y="${ed.ly - 8}" width="68" height="15" rx="4" fill="${pillBg}" stroke="${ed.meta.c}" stroke-width="0.9" />`;
+        svgEdges += `<text x="${ed.lx}" y="${ed.ly + 3}" fill="${ed.meta.c}" font-family="JetBrains Mono" font-size="8.5" font-weight="600" text-anchor="middle">${ed.meta.label}</text>`;
+      }
+
+      let html = `<div class="relative" style="width:${W}px; height:${H}px;">${svgEdges}</svg>`;
+
+      for (const subj of subjects) {
+        const ep = entPos[subj];
+        html += `
+          <div class="absolute -translate-x-1/2 -translate-y-1/2 px-3 py-1 rounded-lg bg-surface-container-high border border-primary/40 shadow-sm flex items-center gap-1.5"
+            style="left:${ep.x}px; top:${ep.y}px;">
+            <span class="material-symbols-outlined text-primary text-[16px]">dns</span>
+            <span class="font-mono-val text-xs font-semibold text-on-surface uppercase">${esc(subj)}</span>
+          </div>
+        `;
+      }
+
+      for (const m of mems) {
+        const p = pos[m.id];
+        const sb = STATUS_BADGE[m.status] || STATUS_BADGE.current;
+        const selRing = selectedMemoryId === m.id ? 'ring-2 ring-primary theme-logo-glow' : 'hover:ring-1 hover:ring-primary/50';
+        const ctx = Object.values(m.context || {}).join(', ');
+        const reason = getItemReason(m);
+        const showReason = reason && (m.status === 'rejected' || m.status === 'disputed' || m.status === 'pending_verification');
+        const reasonCls = m.status === 'rejected' ? 'text-error' : 'text-tertiary';
+        html += `
+          <div onclick="selectMemory('${m.id}')"
+            class="absolute -translate-x-1/2 -translate-y-1/2 rounded-lg bg-surface-container p-2.5 cursor-pointer transition-all border ${sb.border} ${selRing} flex flex-col justify-between shadow-sm"
+            style="left:${p.x}px; top:${p.y}px; width:${cardW}px; height:${cardH}px;">
+            <div class="flex items-center justify-between gap-1">
+              <span class="px-1.5 py-0.5 rounded font-mono-val text-[10px] font-bold uppercase ${sb.cls}">${sb.label}</span>
+              <span class="font-mono-val text-xs text-on-surface-variant">${fmtPct(m.confidence)}</span>
+            </div>
+            <div class="text-sm font-medium text-on-surface truncate ${m.status === 'historical' || m.status === 'rejected' ? 'line-through opacity-75' : ''}" title="${esc(m.content)}">
+              ${esc(m.content)}
+            </div>
+            ${showReason ? `<div class="text-[11px] font-medium ${reasonCls} truncate" title="${esc(reason)}">${esc(reason)}</div>` : ''}
+            <div class="flex items-center justify-between font-mono-val text-[10px] text-outline">
+              <span>${fmtDate(m.temporal.valid_from)}</span>
+              <span>${ctx ? esc(ctx) : 'global'}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      html += `</div>`;
+      container.innerHTML = html;
+    }
+
+    async function selectMemory(memId) {
+      if (!activeProject) return;
+      selectedMemoryId = memId;
+      renderVisualGraph();
+      const data = await apiFetch(`/api/projects/${encodeURIComponent(activeProject.id)}/memories/${encodeURIComponent(memId)}`).then(r => r.json());
+      const m = data.memory;
+      const sb = STATUS_BADGE[m.status] || STATUS_BADGE.current;
+      const badge = document.getElementById('inspector-badge');
+      badge.className = `px-2.5 py-0.5 rounded text-sm uppercase font-bold ${sb.cls}`;
+      badge.textContent = sb.label;
+
+      const src = getSource(m);
+      const canResolve = activeProject.role === 'l1_executive' || activeProject.role === 'l2_manager';
+      const resolveTarget = (data.conflicts || []).slice().reverse().find(c =>
+        (m.status === 'disputed' || m.status === 'pending_verification') &&
+        !String(c.rationale || '').startsWith('[RESOLVED') &&
+        !String(c.rationale || '').startsWith('[DISMISSED')
+      );
+      const resolveHtml = resolveTarget
+        ? `<div class="p-3 rounded-lg bg-tertiary/10 border border-tertiary/40 space-y-2">
+             <div class="text-sm font-bold text-tertiary">Dispute (<span class="font-mono-val">${esc(resolveTarget.id)}</span>)</div>
+             ${canResolve
+               ? `<div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="resolveConflict('${resolveTarget.id}', 'accept_incoming')" class="px-3 py-1 rounded bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container">Accept Incoming</button>
+                    <button type="button" onclick="resolveConflict('${resolveTarget.id}', 'keep_existing')" class="px-3 py-1 rounded bg-error-container text-on-error-container text-sm font-semibold hover:opacity-90">Keep Existing</button>
+                    <button type="button" onclick="resolveConflict('${resolveTarget.id}', 'dismiss')" class="px-3 py-1 rounded bg-surface-container-high text-on-surface text-sm hover:bg-surface-bright">Dismiss</button>
+                  </div>`
+               : `<p class="text-xs text-on-surface-variant">Only L2 Manager or L1 Executive can resolve disputes.</p>`
+             }
+           </div>`
+        : '';
+
+      const relatedChain = (data.lineage || []).map(findMem).filter(pm => pm && pm.id !== m.id);
+      const priorHtml = relatedChain.length
+        ? `<div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/40 space-y-1.5">
+             <span class="text-sm font-bold text-tertiary">Version History (${relatedChain.length})</span>
+             ${relatedChain.map(pm => `
+               <div onclick="selectMemory('${pm.id}')" class="cursor-pointer space-y-0.5 pt-1 border-t border-outline-variant/30 first:border-t-0 first:pt-0">
+                 <div class="flex justify-between text-sm text-on-surface-variant">
+                   <span>${esc((STATUS_BADGE[pm.status] || STATUS_BADGE.current).label)}</span>
+                   <span class="font-mono-val">${fmtDate(pm.temporal.valid_from)} &rarr; ${fmtDate(pm.temporal.valid_to)}</span>
+                 </div>
+                 <div class="text-sm text-on-surface hover:text-primary ${pm.status === 'historical' || pm.status === 'rejected' ? 'line-through' : ''}">${esc(pm.content)}</div>
+               </div>
+             `).join('')}
+           </div>`
+        : '';
+
+      const brk = data.confidence_breakdown || {};
+      const ctxLabel = Object.keys(m.context || {}).length ? JSON.stringify(m.context) : 'global';
+      const reasonText = getItemReason(m) || (data.conflicts || []).map(c => c.rationale).join(' | ') || 'Accepted as valid fact.';
+
+      document.getElementById('graph-inspector-body').innerHTML = `
+        <div class="p-3.5 rounded-lg bg-surface-container-low border ${sb.border} space-y-1.5">
+          <div class="flex justify-between text-sm text-on-surface-variant">
+            <span class="font-mono-val">${esc(m.id)}</span>
+            <span class="font-mono-val">${fmtDate(m.temporal.valid_from)} &rarr; ${fmtDate(m.temporal.valid_to)}</span>
+          </div>
+          <div class="text-base font-bold text-on-surface leading-snug">${esc(m.content)}</div>
+          <div class="text-sm text-on-surface-variant">
+            Author: <strong class="text-on-surface">${esc(src.author)}</strong>
+            ${src.role ? `<span class="px-1.5 py-0.5 rounded bg-surface-container-high font-mono-val text-xs uppercase ml-1">${esc(src.role)}</span>` : ''}
+            ${src.userId ? `<span class="font-mono-val text-xs text-outline ml-1">(${esc(src.userId)})</span>` : ''}
+          </div>
+          <div class="text-sm text-primary font-semibold">Confidence: ${fmtPct(m.confidence)}</div>
+        </div>
+        ${resolveHtml}
+        ${priorHtml}
+        <div class="grid grid-cols-2 gap-2.5 text-sm">
+          <div class="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/40">
+            <div class="text-on-surface-variant font-medium">Entity</div>
+            <div class="font-mono-val text-primary font-semibold mt-0.5">${esc(m.claim.subject)}</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/40">
+            <div class="text-on-surface-variant font-medium">Attribute</div>
+            <div class="font-mono-val text-on-surface font-semibold mt-0.5">${esc(m.claim.attribute)}</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/40">
+            <div class="text-on-surface-variant font-medium">Value</div>
+            <div class="font-mono-val text-on-surface font-bold mt-0.5">${esc(m.claim.value)}</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/40">
+            <div class="text-on-surface-variant font-medium">Context</div>
+            <div class="font-mono-val text-on-surface mt-0.5">${esc(ctxLabel)}</div>
+          </div>
+        </div>
+        <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/40 text-sm space-y-1">
+          <div class="font-bold text-on-surface">Confidence Breakdown</div>
+          <div class="flex justify-between text-on-surface-variant"><span>Source Role Base</span><span class="font-mono-val font-semibold">${fmtPct(brk.source_reliability)}</span></div>
+          <div class="flex justify-between text-on-surface-variant"><span>Conflict Penalty</span><span class="font-mono-val text-error">-${fmtPct(brk.contradiction_penalty)}</span></div>
+        </div>
+        <div class="p-3 rounded-lg bg-surface-container-low border ${m.status === 'rejected' ? 'border-error/50' : 'border-outline-variant/40'} space-y-1">
+          <div class="text-sm font-bold ${m.status === 'rejected' ? 'text-error' : 'text-primary'}">Decision / Status Reason</div>
+          <p class="text-sm text-on-surface leading-relaxed">${esc(reasonText)}</p>
+        </div>
+      `;
+    }
+
+    function renderStreamTable(mems) {
+      const visible = filterMemories(mems);
+      document.getElementById('stream-count-label').textContent = `${visible.length} item${visible.length === 1 ? '' : 's'}`;
+      const body = document.getElementById('stream-table-body');
+      if (!visible.length) {
+        body.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-sm text-on-surface-variant">No memories in this project yet.</td></tr>`;
+        return;
+      }
+      body.innerHTML = [...visible].reverse().map(m => {
+        const sb = STATUS_BADGE[m.status] || STATUS_BADGE.current;
+        const src = getSource(m);
+        const ctx = Object.keys(m.context || {}).length ? Object.entries(m.context).map(([k,v]) => `${k}=${v}`).join(', ') : 'global';
+        const showReason = (m.status === 'rejected' || m.status === 'disputed' || m.status === 'pending_verification');
+        const reason = showReason ? getItemReason(m) : '';
+        return `
+          <tr onclick="selectMemory('${m.id}')" class="hover:bg-surface-container-low cursor-pointer transition-colors">
+            <td class="py-3 px-4 font-mono-val text-sm text-on-surface-variant whitespace-nowrap">${fmtDate(m.temporal.valid_from)} &rarr; ${fmtDate(m.temporal.valid_to)}</td>
+            <td class="py-3 px-4 max-w-md">
+              <div class="text-sm font-medium text-on-surface ${m.status === 'historical' || m.status === 'rejected' ? 'line-through opacity-75' : ''}">${esc(m.content)}</div>
+              ${reason ? `<div class="text-sm mt-1 ${m.status === 'rejected' ? 'text-error' : 'text-tertiary'} font-medium">${esc(reason)}</div>` : ''}
+            </td>
+            <td class="py-3 px-4 text-sm text-on-surface">
+              <div class="font-medium">${esc(src.author)}</div>
+              ${src.userId ? `<div class="font-mono-val text-xs text-outline">${esc(src.userId)}${src.role ? ' · ' + esc(src.role) : ''}</div>` : ''}
+            </td>
+            <td class="py-3 px-4 font-mono-val text-sm text-primary">${esc(ctx)}</td>
+            <td class="py-3 px-4 font-mono-val text-sm font-semibold">${fmtPct(m.confidence)}</td>
+            <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded font-bold text-sm ${sb.cls}">${sb.label}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =====================================================================
+    // TAB 4: TIMELINE
+    // =====================================================================
+    function setTimelineMode(mode) {
+      timelineMode = mode;
+      timelineDate = null;
+      document.getElementById('tl-asof-date').value = '';
+      document.getElementById('tl-btn-all').className = mode === 'all'
+        ? 'px-3 py-1 rounded bg-primary text-on-primary text-sm font-semibold'
+        : 'px-3 py-1 rounded text-on-surface-variant hover:text-on-surface text-sm font-medium';
+      document.getElementById('tl-btn-now').className = mode === 'now'
+        ? 'px-3 py-1 rounded bg-primary text-on-primary text-sm font-semibold'
+        : 'px-3 py-1 rounded text-on-surface-variant hover:text-on-surface text-sm font-medium';
+      refreshTimelineView();
+    }
+
+    function setTimelineDate(val) {
+      if (!val) { setTimelineMode('all'); return; }
+      timelineMode = 'date';
+      timelineDate = val + 'T12:00:00Z';
+      document.getElementById('tl-btn-all').className = 'px-3 py-1 rounded text-on-surface-variant hover:text-on-surface text-sm font-medium';
+      document.getElementById('tl-btn-now').className = 'px-3 py-1 rounded text-on-surface-variant hover:text-on-surface text-sm font-medium';
+      refreshTimelineView();
+    }
+
+    async function refreshTimelineView() {
+      if (!activeProject) return;
+      const entity = document.getElementById('tl-entity-select').value;
+      const params = new URLSearchParams();
+      if (entity) params.set('subject', entity);
+      if (timelineMode === 'now') params.set('as_of', new Date().toISOString());
+      else if (timelineMode === 'date' && timelineDate) params.set('as_of', timelineDate);
+
+      document.getElementById('tl-recon-badge').textContent = timelineMode === 'now'
+        ? 'Current Only'
+        : (timelineMode === 'date' && timelineDate ? timelineDate.slice(0, 10) : 'All History');
+
+      const mems = await apiFetch(`/api/projects/${encodeURIComponent(activeProject.id)}/timeline?` + params.toString()).then(r => r.json());
+      const grouped = {};
+      for (const m of mems) {
+        const key = `${m.claim.subject} · ${m.claim.attribute}`;
+        if (!grouped[key]) grouped[key] = [];
+        grouped[key].push(m);
+      }
+
+      const container = document.getElementById('timeline-tracks-container');
+      const entries = Object.entries(grouped);
+      container.innerHTML = !entries.length
+        ? `<div class="p-8 text-center text-sm text-on-surface-variant">No memories match this timeline filter.</div>`
+        : entries.map(([key, items]) => `
+            <div class="p-4 rounded-xl bg-surface-container-low border border-outline-variant/40 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-mono-val text-sm font-bold text-primary">${esc(key)}</span>
+                <span class="text-sm text-on-surface-variant">${items.length} record${items.length > 1 ? 's' : ''}</span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                ${items.map(m => {
+                  const sb = STATUS_BADGE[m.status] || STATUS_BADGE.current;
+                  const src = getSource(m);
+                  const showReason = (m.status === 'rejected' || m.status === 'disputed' || m.status === 'pending_verification');
+                  const reason = showReason ? getItemReason(m) : '';
+                  return `
+                    <div onclick="selectMemory('${m.id}'); switchTab('graph')" class="rounded-lg p-3.5 cursor-pointer border ${sb.border} bg-surface-container hover:ring-2 hover:ring-primary/40 transition-all flex flex-col justify-between gap-2">
+                      <div class="flex items-center justify-between">
+                        <span class="px-2 py-0.5 rounded font-bold text-sm ${sb.cls}">${sb.label}</span>
+                        <span class="font-mono-val text-sm font-semibold text-on-surface-variant">${fmtPct(m.confidence)}</span>
+                      </div>
+                      <div class="text-sm font-semibold text-on-surface ${m.status === 'historical' || m.status === 'rejected' ? 'line-through opacity-80' : ''}">${esc(m.content)}</div>
+                      ${reason ? `<div class="p-2 rounded bg-surface-container-low text-sm ${m.status === 'rejected' ? 'text-error' : 'text-tertiary'}">${esc(reason)}</div>` : ''}
+                      <div class="flex justify-between items-center text-xs text-on-surface-variant">
+                        <span>${esc(src.author)}</span>
+                        <span class="font-mono-val">${fmtDate(m.temporal.valid_from)} &rarr; ${fmtDate(m.temporal.valid_to)}</span>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `).join('');
+
+      const visibleFacts = mems.filter(m => m.status !== 'rejected');
+      document.getElementById('tl-snapshot-summary').innerHTML = visibleFacts.length
+        ? visibleFacts.slice(0, 8).map(m => {
+            const sb = STATUS_BADGE[m.status] || STATUS_BADGE.current;
+            return `
+              <div onclick="selectMemory('${m.id}'); switchTab('graph')" class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/40 hover:border-primary cursor-pointer space-y-1">
+                <div class="flex justify-between text-sm">
+                  <span class="font-bold ${m.status === 'current' ? 'text-primary' : 'text-on-surface-variant'}">${sb.label}</span>
+                  <span class="font-mono-val text-on-surface-variant">${fmtDate(m.temporal.valid_from)} &rarr; ${fmtDate(m.temporal.valid_to)}</span>
+                </div>
+                <div class="text-sm font-medium text-on-surface">${esc(m.content)}</div>
+              </div>
+            `;
+          }).join('')
+        : `<p class="text-sm text-on-surface-variant">No active facts at this date.</p>`;
+    }
+
+    // =====================================================================
+    // TAB 5: REVIEW QUEUE
+    // =====================================================================
+    function renderReviewQueue() {
+      const box = document.getElementById('review-queue-list');
+      const canResolve = activeProject && (activeProject.role === 'l1_executive' || activeProject.role === 'l2_manager');
+
+      const unresolvedConflicts = allConflicts.filter(c => {
+        const rat = String(c.rationale || '');
+        if (rat.startsWith('[RESOLVED') || rat.startsWith('[DISMISSED')) return false;
+        const inc = findMem(c.incoming_memory_id);
+        const ext = findMem(c.existing_memory_id);
+        return (inc && (inc.status === 'disputed' || inc.status === 'pending_verification')) ||
+               (ext && (ext.status === 'disputed' || ext.status === 'pending_verification'));
+      });
+
+      const needsReviewMems = allMemories.filter(m =>
+        m.needs_review || m.status === 'disputed' || m.status === 'pending_verification'
+      );
+
+      if (!unresolvedConflicts.length && !needsReviewMems.length) {
+        box.innerHTML = `
+          <div class="p-8 rounded-xl bg-surface-container border border-outline-variant/50 text-center space-y-2">
+            <span class="material-symbols-outlined text-primary text-[34px]">check_circle</span>
+            <h3 class="text-base font-bold text-on-surface">Queue is clear</h3>
+            <p class="text-sm text-on-surface-variant">No disputed claims or flagged dependencies require review right now.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const confCards = unresolvedConflicts.map(c => {
+        const inc = findMem(c.incoming_memory_id);
+        const ext = findMem(c.existing_memory_id);
+        const incSrc = inc ? getSource(inc) : { author: 'unknown', role: '' };
+        const extSrc = ext ? getSource(ext) : { author: 'unknown', role: '' };
+        return `
+          <div class="bg-surface-container rounded-xl p-5 border border-tertiary/50 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded bg-tertiary/15 text-tertiary font-mono-val text-xs font-bold uppercase">Disputed Conflict · ${esc(c.id)}</span>
+              <span class="font-mono-val text-xs text-outline">${fmtDate(c.timestamp)}</span>
+            </div>
+            <p class="text-sm text-on-surface-variant">${esc(c.rationale)}</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${ext ? `
+                <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/50 space-y-1">
+                  <div class="text-xs font-bold uppercase text-outline">Existing Claim</div>
+                  <div class="text-sm font-semibold text-on-surface">${esc(ext.content)}</div>
+                  <div class="text-xs text-on-surface-variant">Author: <strong>${esc(extSrc.author)}</strong> · Confidence: ${fmtPct(ext.confidence)}</div>
+                </div>` : ''}
+              ${inc ? `
+                <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/50 space-y-1">
+                  <div class="text-xs font-bold uppercase text-tertiary">Incoming Claim</div>
+                  <div class="text-sm font-semibold text-on-surface">${esc(inc.content)}</div>
+                  <div class="text-xs text-on-surface-variant">Author: <strong>${esc(incSrc.author)}</strong> · Confidence: ${fmtPct(inc.confidence)}</div>
+                </div>` : ''}
+            </div>
+            ${canResolve
+              ? `<div class="flex flex-wrap gap-2 pt-1">
+                   <button type="button" onclick="resolveConflict('${c.id}', 'accept_incoming')" class="px-3.5 py-1.5 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container">Accept Incoming</button>
+                   <button type="button" onclick="resolveConflict('${c.id}', 'keep_existing')" class="px-3.5 py-1.5 rounded-lg bg-error-container text-on-error-container text-sm font-semibold hover:opacity-90">Keep Existing</button>
+                   <button type="button" onclick="resolveConflict('${c.id}', 'dismiss')" class="px-3.5 py-1.5 rounded-lg bg-surface-container-high text-on-surface text-sm font-medium hover:bg-surface-bright">Dismiss</button>
+                 </div>`
+              : `<div class="text-xs font-medium text-outline">L2 Manager or L1 Executive role required to resolve this dispute.</div>`
+            }
+          </div>
+        `;
+      }).join('');
+
+      const otherItems = needsReviewMems
+        .filter(m => !unresolvedConflicts.some(c => c.incoming_memory_id === m.id || c.existing_memory_id === m.id))
+        .map(m => {
+          const sb = STATUS_BADGE[m.status] || STATUS_BADGE.pending_verification;
+          const src = getSource(m);
+          return `
+            <div onclick="selectMemory('${m.id}'); switchTab('graph')" class="bg-surface-container rounded-xl p-4 border ${sb.border} shadow-sm cursor-pointer hover:ring-1 hover:ring-primary/50 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="px-2 py-0.5 rounded font-bold text-xs ${sb.cls}">${sb.label}</span>
+                <span class="text-xs text-on-surface-variant">${esc(src.author)}</span>
+              </div>
+              <div class="text-sm font-semibold text-on-surface">${esc(m.content)}</div>
+              <div class="text-sm text-tertiary">${esc(getItemReason(m) || 'Flagged for human verification.')}</div>
+            </div>
+          `;
+        }).join('');
+
+      box.innerHTML = confCards + otherItems;
+    }
+
+    async function resolveConflict(conflictId, resolution) {
+      if (!activeProject) return;
+      const resp = await apiFetch(
+        `/api/projects/${encodeURIComponent(activeProject.id)}/conflicts/${encodeURIComponent(conflictId)}/resolve`,
+        {
+          method: 'POST',
+          body: JSON.stringify({ resolution }),
+        }
+      );
+      if (resp.ok) await refreshProjectData();
+    }
+
+    // =====================================================================
+    // TAB 6: AUDIT LOG
+    // =====================================================================
+    function renderAuditLog() {
+      document.getElementById('audit-count-label').textContent = `${allAuditLogs.length} entr${allAuditLogs.length === 1 ? 'y' : 'ies'}`;
+      const body = document.getElementById('audit-log-body');
+      if (!allAuditLogs.length) {
+        body.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-sm text-on-surface-variant">No audit log events recorded in this project yet.</td></tr>`;
+        return;
+      }
+      body.innerHTML = allAuditLogs.map(a => {
+        const vMap = {
+          ACCEPTED: 'bg-primary/15 text-primary',
+          REPLACED: 'bg-primary/15 text-primary',
+          RESOLVED: 'bg-primary/15 text-primary',
+          SCHEDULED: 'bg-secondary/15 text-secondary',
+          MODIFIED: 'bg-secondary/15 text-secondary',
+          COEXISTS: 'bg-secondary/15 text-secondary',
+          DISPUTED: 'bg-tertiary/15 text-tertiary',
+          REJECTED: 'bg-error/15 text-error',
+        };
+        const vCls = vMap[a.verdict] || 'bg-surface-container-high text-on-surface';
+        return `
+          <tr class="hover:bg-surface-container-low">
+            <td class="py-3 px-4 font-mono-val text-xs text-on-surface-variant whitespace-nowrap">${esc(String(a.timestamp).slice(0, 19).replace('T', ' '))}Z</td>
+            <td class="py-3 px-4 text-sm font-medium text-on-surface">${esc(a.author_name || a.user_id || '-')}</td>
+            <td class="py-3 px-4 text-sm text-on-surface max-w-xs">${esc(a.input_text)}</td>
+            <td class="py-3 px-4 font-mono-val text-xs text-primary">${esc(a.rule_fired)}</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded font-mono-val text-xs font-bold ${vCls}">${esc(a.verdict)}</span></td>
+            <td class="py-3 px-4 text-sm text-on-surface-variant max-w-md">
+              <div>${esc(a.reason)}</div>
+              ${(a.candidates && a.candidates.length) ? `<div class="font-mono-val text-xs text-outline mt-0.5">Candidates: ${a.candidates.map(esc).join(', ')}</div>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =====================================================================
+    // TAB 7: MEMBERS & COLLABORATORS
+    // =====================================================================
+    function renderMembersTable() {
+      const isExec = activeProject && activeProject.role === 'l1_executive';
+      document.getElementById('members-count-label').textContent = `${allMembers.length} member${allMembers.length === 1 ? '' : 's'}`;
+      const body = document.getElementById('members-table-body');
+      body.innerHTML = allMembers.map(m => {
+        const rCls = ROLE_BADGE_CLS[m.role] || ROLE_BADGE_CLS.l3_employee;
+        const roleDisplay = formatRoleLabel(m.role, m.title);
+        const trustStr = `${fmtPct(m.effective_trust)} (base ${fmtPct(m.base_trust)})`;
+        const trackStr = m.flagged
+          ? `<span class="px-2 py-0.5 rounded bg-error/15 text-error text-xs font-semibold">Flagged: ${esc(m.flag_reason || 'low trust')}</span>`
+          : `<span class="text-xs text-on-surface-variant">Clean record</span>`;
+
+        const titlesForRole = HIERARCHY_TITLES[m.role] || HIERARCHY_TITLES.l3_employee;
+        let actionsCell = '';
+        if (isExec) {
+          if (m.is_creator) {
+            actionsCell = `
+              <td class="py-3 px-4 text-right">
+                <div class="inline-flex items-center gap-2">
+                  <span class="text-xs text-outline font-medium">Project Creator (L1)</span>
+                  <select onchange="changeMemberHierarchy('${m.user_id}', 'l1_executive', this.value)" class="px-2 py-1 rounded bg-surface-container-lowest border border-outline-variant/60 text-xs text-on-surface">
+                    ${HIERARCHY_TITLES.l1_executive.map(t => `<option value="${esc(t)}" ${m.title === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}
+                  </select>
+                </div>
+              </td>
+            `;
+          } else {
+            actionsCell = `
+              <td class="py-3 px-4 text-right">
+                <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
+                  <select onchange="changeMemberRole('${m.user_id}', this.value)" class="px-2 py-1 rounded bg-surface-container-lowest border border-outline-variant/60 text-xs text-on-surface">
+                    <option value="l1_executive" ${m.role === 'l1_executive' ? 'selected' : ''}>L1 Executive</option>
+                    <option value="l2_manager" ${m.role === 'l2_manager' ? 'selected' : ''}>L2 Manager</option>
+                    <option value="l3_employee" ${m.role === 'l3_employee' ? 'selected' : ''}>L3 Employee</option>
+                    <option value="l4_intern" ${m.role === 'l4_intern' ? 'selected' : ''}>L4 Intern</option>
+                  </select>
+                  <select onchange="changeMemberHierarchy('${m.user_id}', '${esc(m.role)}', this.value)" class="px-2 py-1 rounded bg-surface-container-lowest border border-outline-variant/60 text-xs text-on-surface">
+                    ${titlesForRole.map(t => `<option value="${esc(t)}" ${m.title === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}
+                  </select>
+                  <button type="button" onclick="removeMember('${m.user_id}')" class="px-2.5 py-1 rounded bg-error-container text-on-error-container text-xs font-semibold hover:opacity-90">Remove</button>
+                </div>
+              </td>
+            `;
+          }
+        }
+
+        return `
+          <tr>
+            <td class="py-3 px-4">
+              <div class="font-semibold text-on-surface">${esc(m.name)}</div>
+              <div class="text-xs text-on-surface-variant font-mono-val">${esc(m.email)}</div>
+            </td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded font-mono-val text-xs font-bold uppercase ${rCls}">${esc(roleDisplay)}</span></td>
+            <td class="py-3 px-4 font-mono-val text-sm">${esc(trustStr)}</td>
+            <td class="py-3 px-4">${trackStr}</td>
+            ${actionsCell}
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function inviteMember(e) {
+      e.preventDefault();
+      if (!activeProject) return;
+      const fb = document.getElementById('invite-feedback');
+      fb.classList.add('hidden');
+      const email = document.getElementById('invite-email').value.trim();
+      const role = 'l3_employee';
+      const resp = await apiFetch(`/api/projects/${encodeURIComponent(activeProject.id)}/members`, {
+        method: 'POST',
+        body: JSON.stringify({ email, role }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        fb.className = 'p-2.5 rounded-lg bg-error-container text-on-error-container text-sm font-medium flex flex-wrap items-center justify-between gap-2';
+        if (resp.status === 404 && String(data.detail || '').includes('sign up first')) {
+          fb.innerHTML = `
+            <span>${esc(data.detail)}</span>
+            <button type="button" onclick="quickGenerateLinkFromEmail('${esc(email)}', 'l3_employee')"
+              class="px-3 py-1 rounded bg-secondary text-on-secondary text-xs font-semibold hover:opacity-90">
+              Create L3 Employee Link for ${esc(email)}
+            </button>
+          `;
+        } else {
+          fb.textContent = data.detail || 'Could not invite collaborator';
+        }
+        fb.classList.remove('hidden');
+        return;
+      }
+      document.getElementById('invite-email').value = '';
+      fb.className = 'p-2.5 rounded-lg bg-primary/15 text-primary text-sm font-medium';
+      fb.textContent = `Added ${data.name} (${data.email}) as ${formatRoleLabel(data.role, data.title)}.`;
+      fb.classList.remove('hidden');
+      await refreshProjectData();
+    }
+
+    async function quickGenerateLinkFromEmail(email, role = 'l3_employee') {
+      document.getElementById('invlink-email').value = email;
+      await generateInviteLink(email, role || 'l3_employee');
+    }
+
+    async function createInviteLink(e) {
+      e.preventDefault();
+      const email = document.getElementById('invlink-email').value.trim();
+      await generateInviteLink(email, 'l3_employee');
+    }
+
+    async function generateInviteLink(email, role) {
+      if (!activeProject) return;
+      const resp = await apiFetch(`/api/projects/${encodeURIComponent(activeProject.id)}/invitations`, {
+        method: 'POST',
+        body: JSON.stringify({ email: email || null, role }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        const fb = document.getElementById('invite-feedback');
+        fb.className = 'p-2.5 rounded-lg bg-error-container text-on-error-container text-sm font-medium';
+        fb.textContent = data.detail || 'Could not create invite link';
+        fb.classList.remove('hidden');
+        return;
+      }
+      const box = document.getElementById('generated-invite-box');
+      document.getElementById('generated-invite-url').value = data.invite_url || (window.location.origin + data.invite_path);
+      document.getElementById('copy-invite-label').textContent = 'Copy Link';
+      box.classList.remove('hidden');
+      document.getElementById('invlink-email').value = '';
+      await refreshProjectData();
+    }
+
+    async function copyInviteUrl(explicitUrl) {
+      const url = explicitUrl || document.getElementById('generated-invite-url').value;
+      try { await navigator.clipboard.writeText(url); } catch (e) {}
+      if (!explicitUrl) {
+        document.getElementById('copy-invite-label').textContent = 'Copied!';
+      }
+    }
+
+    async function revokeInviteLink(token) {
+      if (!activeProject) return;
+      await apiFetch(`/api/projects/${encodeURIComponent(activeProject.id)}/invitations/${encodeURIComponent(token)}`, {
+        method: 'DELETE',
+      });
+      await refreshProjectData();
+    }
+
+    function renderInvitationsList() {
+      const box = document.getElementById('pending-invitations-list');
+      if (!box) return;
+      const active = (allInvitations || []).filter(i => !i.accepted_at && new Date(i.expires_at) > new Date());
+      if (!active.length) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = `<div class="text-xs font-semibold text-outline pt-1">Active Invite Links (${active.length})</div>` + active.map(i => {
+        const link = `${window.location.origin}/?invite=${i.token}`;
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/40 text-xs">
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
+              <span class="px-1.5 py-0.5 rounded bg-secondary/15 text-secondary font-mono-val uppercase font-bold">${esc(formatRoleLabel(i.role, i.title))}</span>
+              <span class="font-medium text-on-surface">${i.email ? esc(i.email) : 'Anyone with link'}</span>
+              <span class="font-mono-val text-outline truncate max-w-xs">${esc(link)}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="copyInviteUrl('${esc(link)}')" class="px-2 py-1 rounded bg-surface-container-high hover:bg-surface-bright text-on-surface font-medium">Copy</button>
+              <button type="button" onclick="revokeInviteLink('${esc(i.token)}')" class="px-2 py-1 rounded bg-error-container text-on-error-container font-medium hover:opacity-90">Revoke</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function _applyMemberHierarchyUpdate(userId, role, title) {
+      if (!activeProject) return;
+      const resp = await apiFetch(`/api/projects/${encodeURIComponent(activeProject.id)}/members/${encodeURIComponent(userId)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ role, title }),
+      });
+      if (resp.ok && currentUser && userId === currentUser.id) {
+        const updated = await resp.json();
+        activeProject.role = updated.role;
+        activeProject.title = updated.title;
+        const roleEl = document.getElementById('sidebar-project-role');
+        if (roleEl) {
+          roleEl.textContent = formatRoleLabel(activeProject.role, activeProject.title);
+          roleEl.className = `px-2 py-0.5 rounded font-mono-val text-[11px] font-bold uppercase shrink-0 ${ROLE_BADGE_CLS[activeProject.role] || ROLE_BADGE_CLS.l3_employee}`;
+        }
+        applyRolePermissionsToUI();
+      }
+      await refreshProjectData();
+    }
+
+    async function changeMemberRole(userId, newRole) {
+      const titles = HIERARCHY_TITLES[newRole] || [];
+      await _applyMemberHierarchyUpdate(userId, newRole, titles[0] || null);
+    }
+
+    async function changeMemberHierarchy(userId, role, newTitle) {
+      await _applyMemberHierarchyUpdate(userId, role, newTitle);
+    }
+
+    async function removeMember(userId) {
+      if (!activeProject) return;
+      await apiFetch(`/api/projects/${encodeURIComponent(activeProject.id)}/members/${encodeURIComponent(userId)}`, {
+        method: 'DELETE',
+      });
+      await refreshProjectData();
+    }
+
+    // =====================================================================
+    // BOOTSTRAP
+    // =====================================================================
+    async function bootstrap() {
+      applyTheme(isDarkTheme() ? 'dark' : 'light');
+      try {
+        const params = new URLSearchParams(window.location.search);
+        pendingInviteToken = params.get('invite') || null;
+      } catch (e) {}
+
+      try {
+        authToken = localStorage.getItem('mm_jwt');
+      } catch (e) {}
+
+      if (authToken) {
+        const resp = await fetch('/api/auth/me', {
+          headers: { 'Authorization': `Bearer ${authToken}` },
+        });
+        if (resp.ok) {
+          currentUser = await resp.json();
+          await enterAuthenticatedShell();
+          return;
+        }
+        authToken = null;
+        try { localStorage.removeItem('mm_jwt'); } catch (e) {}
+      }
+
+      if (pendingInviteToken) {
+        await loadInvitePreview(pendingInviteToken);
+      }
+      document.getElementById('auth-screen').classList.remove('hidden');
+      document.getElementById('app-shell').classList.add('hidden');
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>
