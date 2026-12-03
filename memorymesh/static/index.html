@@ -551,6 +551,7 @@
                     <th class="py-3 px-4">Context</th>
                     <th class="py-3 px-4">Confidence</th>
                     <th class="py-3 px-4">Status</th>
+                    <th class="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody id="stream-table-body" class="divide-y divide-outline-variant/30"></tbody>
@@ -1522,6 +1523,7 @@
           PROJECT_STATUS: 'bg-secondary/15 text-secondary',
           DISPUTED: 'bg-tertiary/15 text-tertiary',
           REJECTED: 'bg-error/15 text-error',
+          DELETED: 'bg-error/15 text-error',
           NO_MATCH: 'bg-surface-container-high text-on-surface-variant',
         };
         const vCls = vMap[verdict] || 'bg-primary/15 text-primary';
@@ -1899,6 +1901,7 @@
       const brk = data.confidence_breakdown || {};
       const ctxLabel = Object.keys(m.context || {}).length ? JSON.stringify(m.context) : 'global';
       const reasonText = getItemReason(m) || (data.conflicts || []).map(c => c.rationale).join(' | ') || 'Accepted as valid fact.';
+      const canDelete = canDeleteMemory(m);
 
       document.getElementById('graph-inspector-body').innerHTML = `
         <div class="p-3.5 rounded-lg bg-surface-container-low border ${sb.border} space-y-1.5">
@@ -1912,7 +1915,10 @@
             ${src.role ? `<span class="px-1.5 py-0.5 rounded bg-surface-container-high font-mono-val text-xs uppercase ml-1">${esc(src.role)}</span>` : ''}
             ${src.userId ? `<span class="font-mono-val text-xs text-outline ml-1">(${esc(src.userId)})</span>` : ''}
           </div>
-          <div class="text-sm text-primary font-semibold">Confidence: ${fmtPct(m.confidence)}</div>
+          <div class="flex items-center justify-between gap-2 pt-0.5">
+            <span class="text-sm text-primary font-semibold">Confidence: ${fmtPct(m.confidence)}</span>
+            ${canDelete ? `<button type="button" onclick="deleteMemory('${m.id}')" class="px-2.5 py-1 rounded bg-error-container text-on-error-container text-xs font-semibold hover:opacity-90 inline-flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">delete</span><span>Remove</span></button>` : ''}
+          </div>
         </div>
         ${resolveHtml}
         ${priorHtml}
@@ -1946,12 +1952,38 @@
       `;
     }
 
+    function canDeleteMemory(m) {
+      if (!activeProject || !m) return false;
+      if (activeProject.role === 'l1_executive' || activeProject.role === 'l2_manager') return true;
+      const src = getSource(m);
+      return Boolean(currentUser && src.userId && src.userId === currentUser.id);
+    }
+
+    async function deleteMemory(memId) {
+      if (!activeProject || !memId) return;
+      if (!window.confirm('Remove this memory from the project? Any claim it directly superseded or conflicted with will be restored if applicable.')) {
+        return;
+      }
+      const resp = await apiFetch(
+        `/api/projects/${encodeURIComponent(activeProject.id)}/memories/${encodeURIComponent(memId)}`,
+        { method: 'DELETE' }
+      );
+      if (!resp.ok) {
+        let msg = 'Could not remove memory';
+        try { const err = await resp.json(); msg = err.detail || msg; } catch (e) {}
+        window.alert(msg);
+        return;
+      }
+      if (selectedMemoryId === memId) selectedMemoryId = null;
+      await refreshProjectData();
+    }
+
     function renderStreamTable(mems) {
       const visible = filterMemories(mems);
       document.getElementById('stream-count-label').textContent = `${visible.length} item${visible.length === 1 ? '' : 's'}`;
       const body = document.getElementById('stream-table-body');
       if (!visible.length) {
-        body.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-sm text-on-surface-variant">No memories in this project yet.</td></tr>`;
+        body.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-sm text-on-surface-variant">No memories in this project yet.</td></tr>`;
         return;
       }
       body.innerHTML = [...visible].reverse().map(m => {
@@ -1960,6 +1992,9 @@
         const ctx = Object.keys(m.context || {}).length ? Object.entries(m.context).map(([k,v]) => `${k}=${v}`).join(', ') : 'global';
         const showReason = (m.status === 'rejected' || m.status === 'disputed' || m.status === 'pending_verification');
         const reason = showReason ? getItemReason(m) : '';
+        const actionCell = canDeleteMemory(m)
+          ? `<button type="button" onclick="event.stopPropagation(); deleteMemory('${m.id}')" class="px-2.5 py-1 rounded bg-error-container text-on-error-container text-xs font-semibold hover:opacity-90">Remove</button>`
+          : `<span class="text-xs text-outline">—</span>`;
         return `
           <tr onclick="selectMemory('${m.id}')" class="hover:bg-surface-container-low cursor-pointer transition-colors">
             <td class="py-3 px-4 font-mono-val text-sm text-on-surface-variant whitespace-nowrap">${fmtDate(m.temporal.valid_from)} &rarr; ${fmtDate(m.temporal.valid_to)}</td>
@@ -1974,6 +2009,7 @@
             <td class="py-3 px-4 font-mono-val text-sm text-primary">${esc(ctx)}</td>
             <td class="py-3 px-4 font-mono-val text-sm font-semibold">${fmtPct(m.confidence)}</td>
             <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded font-bold text-sm ${sb.cls}">${sb.label}</span></td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">${actionCell}</td>
           </tr>
         `;
       }).join('');
@@ -2197,6 +2233,7 @@
           COEXISTS: 'bg-secondary/15 text-secondary',
           DISPUTED: 'bg-tertiary/15 text-tertiary',
           REJECTED: 'bg-error/15 text-error',
+          DELETED: 'bg-error/15 text-error',
         };
         const vCls = vMap[a.verdict] || 'bg-surface-container-high text-on-surface';
         return `

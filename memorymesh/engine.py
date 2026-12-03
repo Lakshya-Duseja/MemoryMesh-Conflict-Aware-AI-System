@@ -22,6 +22,8 @@ from memorymesh.models import (
     SourceRecord,
     SourceType,
     UserTrustReport,
+    new_id,
+    utc_now,
 )
 from memorymesh.registry import RegistryCheckResult, TechRegistry
 from memorymesh.retrieval import ContextAwareRetriever
@@ -151,6 +153,73 @@ class MemoryMesh:
 
     def get_memory(self, memory_id: str) -> Optional[MemoryNode]:
         return self.store.get_memory(memory_id)
+
+    def delete_memory(
+        self,
+        memory_id: str,
+        *,
+        deleted_by: str = "system",
+        user_id: Optional[str] = None,
+    ) -> list[str]:
+        """Remove a memory, clean connected edges/conflicts, restore orphaned prior truths, and log audit."""
+        target = self.store.get_memory(memory_id)
+        if not target:
+            raise KeyError(f"Memory '{memory_id}' not found")
+
+        removed = self.store.delete_memory(memory_id)
+        if not removed:
+            raise KeyError(f"Memory '{memory_id}' not found")
+
+        remaining_conflicts = self.store.list_conflicts()
+        restored_ids: list[str] = []
+        for sib in self.store.list_memories():
+            dirty = False
+            if sib.superseded_by == memory_id:
+                sib.superseded_by = None
+                dirty = True
+                if sib.status == MemoryStatus.HISTORICAL:
+                    sib.status = MemoryStatus.CURRENT
+                    sib.temporal.valid_to = None
+                    sib.status_reason = "Restored to active after superseding memory was removed."
+                    restored_ids.append(sib.id)
+            if sib.modified_by == memory_id:
+                sib.modified_by = None
+                dirty = True
+            if sib.status in (MemoryStatus.DISPUTED, MemoryStatus.PENDING_VERIFICATION):
+                has_other_conflict = any(
+                    (c.incoming_memory_id == sib.id or c.existing_memory_id == sib.id)
+                    and not str(c.rationale or "").startswith(("[RESOLVED", "[DISMISSED"))
+                    for c in remaining_conflicts
+                )
+                if not has_other_conflict:
+                    sib.status = MemoryStatus.CURRENT
+                    sib.needs_review = False
+                    sib.status_reason = "Restored to active after conflicting memory was removed."
+                    dirty = True
+                    if sib.id not in restored_ids:
+                        restored_ids.append(sib.id)
+            if dirty:
+                sib.updated_at = utc_now()
+                self.store.save_memory(sib)
+
+        self.graph.rebuild()
+        self.store.save_audit_log(
+            AuditLogEntry(
+                id=new_id("aud"),
+                project_id=target.project_id,
+                user_id=user_id,
+                author_name=deleted_by,
+                memory_id=memory_id,
+                input_text=target.content,
+                candidates=restored_ids,
+                decision="DELETE",
+                verdict="DELETED",
+                rule_fired="manual_removal",
+                reason=f"Removed memory '{target.content}' by {deleted_by}."
+                + (f" Restored {len(restored_ids)} prior memory(s)." if restored_ids else ""),
+            )
+        )
+        return restored_ids
 
     def list_memories(
         self,

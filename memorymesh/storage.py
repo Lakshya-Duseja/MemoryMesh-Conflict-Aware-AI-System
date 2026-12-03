@@ -572,6 +572,43 @@ class MemoryStore:
             return None
         return mem
 
+    def delete_memory(self, memory_id: str, project_id: Optional[str] = None) -> Optional[MemoryNode]:
+        """Remove a memory plus its connected edges and conflicts from in-memory and SQLite storage."""
+        mem = self.get_memory(memory_id, project_id=project_id)
+        if not mem:
+            return None
+        target_pid = mem.project_id
+        self._memories.pop(memory_id, None)
+
+        edge_ids = [
+            eid
+            for eid, e in self._edges.items()
+            if e.project_id == target_pid and (e.source == memory_id or e.target == memory_id)
+        ]
+        for eid in edge_ids:
+            self._edges.pop(eid, None)
+
+        conf_ids = [
+            cid
+            for cid, c in self._conflicts.items()
+            if c.project_id == target_pid and (c.incoming_memory_id == memory_id or c.existing_memory_id == memory_id)
+        ]
+        for cid in conf_ids:
+            self._conflicts.pop(cid, None)
+
+        if self._conn is not None:
+            self._conn.execute("DELETE FROM memories WHERE id = ? AND project_id = ?", (memory_id, target_pid))
+            self._conn.execute(
+                "DELETE FROM edges WHERE project_id = ? AND (source = ? OR target = ?)",
+                (target_pid, memory_id, memory_id),
+            )
+            self._conn.execute(
+                "DELETE FROM conflicts WHERE project_id = ? AND (incoming_memory_id = ? OR existing_memory_id = ?)",
+                (target_pid, memory_id, memory_id),
+            )
+            self._conn.commit()
+        return mem
+
     def list_memories(
         self,
         statuses: Optional[set[MemoryStatus]] = None,
@@ -801,6 +838,9 @@ class ProjectScopedStore:
 
     def get_memory(self, memory_id: str) -> Optional[MemoryNode]:
         return self.root.get_memory(memory_id, project_id=self.project_id)
+
+    def delete_memory(self, memory_id: str) -> Optional[MemoryNode]:
+        return self.root.delete_memory(memory_id, project_id=self.project_id)
 
     def list_memories(
         self,

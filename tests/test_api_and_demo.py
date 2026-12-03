@@ -738,3 +738,77 @@ def test_latest_memory_question_not_ingested(tmp_path: Path):
     )
     assert mem_stmt.status_code == 200
     assert mem_stmt.json()["mode"] == "ingest"
+
+
+def test_delete_memory_restores_prior_and_checks_permissions(tmp_path: Path):
+    db_file = tmp_path / "delete_mem.db"
+    client = TestClient(create_app(db_path=db_file))
+    exec_tok = client.post(
+        "/api/auth/signup",
+        json={"name": "Exec One", "email": "exec@corp.io", "password": "pass123"},
+    ).json()["token"]
+    dev_tok = client.post(
+        "/api/auth/signup",
+        json={"name": "Dev Two", "email": "dev@corp.io", "password": "pass123"},
+    ).json()["token"]
+    intern_tok = client.post(
+        "/api/auth/signup",
+        json={"name": "Intern Three", "email": "intern@corp.io", "password": "pass123"},
+    ).json()["token"]
+
+    pid = client.post(
+        "/api/projects",
+        headers=_auth_header(exec_tok),
+        json={"name": "Cleanup Demo", "description": ""},
+    ).json()["id"]
+    client.post(
+        f"/api/projects/{pid}/members",
+        headers=_auth_header(exec_tok),
+        json={"email": "dev@corp.io", "role": "l3_employee"},
+    )
+    client.post(
+        f"/api/projects/{pid}/members",
+        headers=_auth_header(exec_tok),
+        json={"email": "intern@corp.io", "role": "l4_intern"},
+    )
+
+    m1 = client.post(
+        f"/api/projects/{pid}/memories/ingest",
+        headers=_auth_header(exec_tok),
+        json={"content": "Server A uses Python 3.10."},
+    ).json()["memory"]
+    m2 = client.post(
+        f"/api/projects/{pid}/memories/ingest",
+        headers=_auth_header(dev_tok),
+        json={"content": "Server A migrated to Python 3.12."},
+    ).json()["memory"]
+
+    # L4 Intern cannot delete Exec's or Dev's memory
+    assert client.delete(f"/api/projects/{pid}/memories/{m2['id']}", headers=_auth_header(intern_tok)).status_code == 403
+
+    # Original author (Dev) CAN delete their own memory m2; prior m1 restores to current
+    del_res = client.delete(f"/api/projects/{pid}/memories/{m2['id']}", headers=_auth_header(dev_tok))
+    assert del_res.status_code == 200
+    assert del_res.json()["deleted"] == m2["id"]
+    assert m1["id"] in del_res.json()["restored_memory_ids"]
+
+    q = client.post(
+        f"/api/projects/{pid}/chat",
+        headers=_auth_header(exec_tok),
+        json={"message": "What Python version does Server A use?"},
+    ).json()
+    assert "3.10" in q["assistant_message"]["payload"]["answer"]
+
+    # L4 Intern CAN delete their own accidental memory, and deletion persists across restart
+    m3 = client.post(
+        f"/api/projects/{pid}/memories/ingest",
+        headers=_auth_header(intern_tok),
+        json={"content": "TempService uses Redis 7.4."},
+    ).json()["memory"]
+    assert client.delete(f"/api/projects/{pid}/memories/{m3['id']}", headers=_auth_header(intern_tok)).status_code == 200
+
+    restarted = TestClient(create_app(db_path=db_file))
+    mems = restarted.get(f"/api/projects/{pid}/memories", headers=_auth_header(exec_tok)).json()
+    assert [m["id"] for m in mems] == [m1["id"]]
+    audits = restarted.get(f"/api/projects/{pid}/audit-log", headers=_auth_header(exec_tok)).json()
+    assert any(a["verdict"] == "DELETED" and a["memory_id"] == m3["id"] for a in audits)

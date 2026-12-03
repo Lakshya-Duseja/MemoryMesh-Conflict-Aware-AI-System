@@ -533,6 +533,26 @@ def create_app(db_path: Optional[str | Path] = None) -> FastAPI:
             raise HTTPException(status_code=404, detail="Memory not found")
         return audit
 
+    @app.delete("/api/projects/{project_id}/memories/{memory_id}")
+    def delete_project_memory(
+        project_id: str,
+        memory_id: str,
+        user: UserRecord = Depends(get_current_user),
+    ):
+        _, role = require_project_access(project_id, user)
+        mesh = get_project_mesh(project_id)
+        mem = mesh.get_memory(memory_id)
+        if not mem:
+            raise HTTPException(status_code=404, detail="Memory not found")
+        is_author = bool(mem.primary_source and mem.primary_source.user_id == user.id)
+        if role not in (ProjectRole.L1_EXECUTIVE, ProjectRole.L2_MANAGER) and not is_author:
+            raise HTTPException(
+                status_code=403,
+                detail="Only L1 Executive, L2 Manager, or the original author can remove this memory.",
+            )
+        restored = mesh.delete_memory(memory_id, deleted_by=user.name, user_id=user.id)
+        return {"deleted": memory_id, "restored_memory_ids": restored}
+
     @app.get("/api/projects/{project_id}/timeline")
     def get_project_timeline(
         project_id: str,
