@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: memorymesh-ai
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn memorymesh.api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health/clock
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      - key: MEMORYMESH_JWT_SECRET
+        generateValue: true
+      - key: MEMORYMESH_DB_PATH
+        value: memorymesh.db
